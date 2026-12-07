@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Storefront Category List View (Odoo 18 <list>) -->
+    <record id="view_dawaio_category_list" model="ir.ui.view">
+        <field name="name">dawaio.category.list</field>
+        <field name="model">dawaio.category</field>
+        <field name="arch" type="xml">
+            <list string="Storefront Categories" default_order="sequence, name">
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="slug"/>
+                <field name="parent_id"/>
+                <field name="product_count" string="Published Products"/>
+                <field name="is_published" widget="boolean_toggle"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- Storefront Category Form View -->
+    <record id="view_dawaio_category_form" model="ir.ui.view">
+        <field name="name">dawaio.category.form</field>
+        <field name="model">dawaio.category</field>
+        <field name="arch" type="xml">
+            <form string="Storefront Category">
+                <header>
+                    <button name="action_push_categories_to_website"
+                            type="object"
+                            string="Push Category to Website"
+                            class="btn-primary"/>
+                </header>
+                <sheet>
+                    <field name="image" widget="image" class="oe_avatar"/>
+                    <div class="oe_title">
+                        <label for="name"/>
+                        <h1>
+                            <field name="name" placeholder="e.g. Pain &amp; Fever"/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group string="Category Details">
+                            <field name="slug" placeholder="e.g. pain-fever"/>
+                            <field name="parent_id"/>
+                            <field name="sequence"/>
+                        </group>
+                        <group string="Website Visibility">
+                            <field name="is_published" widget="boolean_toggle"/>
+                            <field name="product_count"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Products" name="products">
+                            <field name="product_ids">
+                                <list string="Products">
+                                    <field name="name"/>
+                                    <field name="generic_name"/>
+                                    <field name="list_price" string="Sale Price"/>
+                                    <field name="storefront_available_qty" string="Available Qty"/>
+                                    <field name="storefront_in_stock" widget="boolean"/>
+                                    <field name="storefront_published" widget="boolean_toggle"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Sub-categories" name="subcategories">
+                            <field name="child_ids">
+                                <list string="Sub-categories">
+                                    <field name="sequence" widget="handle"/>
+                                    <field name="name"/>
+                                    <field name="slug"/>
+                                    <field name="is_published" widget="boolean_toggle"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- Action for Storefront Categories -->
+    <record id="action_dawaio_category" model="ir.actions.act_window">
+        <field name="name">Storefront Categories</field>
+        <field name="res_model">dawaio.category</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Create your first Dawaio Storefront Category
+            </p>
+            <p>
+                Storefront categories organize products on the website (e.g. Pain &amp; Fever, Vitamins)
+                independently of Odoo's internal accounting categories.
+            </p>
+        </field>
+    </record>
+
+    <!-- Server Action: Push Selected Categories to Website -->
+    <record id="action_server_push_dawaio_category" model="ir.actions.server">
+        <field name="name">Push to Dawaio Website</field>
+        <field name="model_id" ref="model_dawaio_category"/>
+        <field name="binding_model_id" ref="model_dawaio_category"/>
+        <field name="binding_view_types">list,form</field>
+        <field name="state">code</field>
+        <field name="code">action = records.action_push_categories_to_website()</field>
+    </record>
+</odoo>

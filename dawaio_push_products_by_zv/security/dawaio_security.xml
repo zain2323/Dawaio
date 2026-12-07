@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="0">
+        <record id="module_category_dawaio" model="ir.module.category">
+            <field name="name">Dawaio Storefront</field>
+            <field name="description">Manage products and categories pushed to the Dawaio website.</field>
+            <field name="sequence">25</field>
+        </record>
+
+        <record id="group_dawaio_manager" model="res.groups">
+            <field name="name">Storefront Manager</field>
+            <field name="category_id" ref="module_category_dawaio"/>
+            <field name="implied_ids" eval="[(4, ref('base.group_user'))]"/>
+            <field name="users" eval="[(4, ref('base.user_root')), (4, ref('base.user_admin'))]"/>
+        </record>
+    </data>
+</odoo>

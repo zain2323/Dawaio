@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Storefront Brand List View -->
+    <record id="view_dawaio_brand_list" model="ir.ui.view">
+        <field name="name">dawaio.brand.list</field>
+        <field name="model">dawaio.brand</field>
+        <field name="arch" type="xml">
+            <list string="Storefront Brands" default_order="sequence, name">
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="slug"/>
+                <field name="product_count" string="Published Products"/>
+                <field name="is_published" widget="boolean_toggle"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- Storefront Brand Form View -->
+    <record id="view_dawaio_brand_form" model="ir.ui.view">
+        <field name="name">dawaio.brand.form</field>
+        <field name="model">dawaio.brand</field>
+        <field name="arch" type="xml">
+            <form string="Storefront Brand">
+                <sheet>
+                    <field name="image" widget="image" class="oe_avatar"/>
+                    <div class="oe_title">
+                        <label for="name"/>
+                        <h1>
+                            <field name="name" placeholder="e.g. GSK, Abbott, Getz Pharma"/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group string="Brand Details">
+                            <field name="slug" placeholder="e.g. gsk"/>
+                            <field name="sequence"/>
+                        </group>
+                        <group string="Website Visibility">
+                            <field name="is_published" widget="boolean_toggle"/>
+                            <field name="product_count"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Products" name="products">
+                            <field name="product_ids">
+                                <list string="Products">
+                                    <field name="name"/>
+                                    <field name="generic_name"/>
+                                    <field name="list_price" string="Sale Price"/>
+                                    <field name="storefront_available_qty" string="Available Qty"/>
+                                    <field name="storefront_in_stock" widget="boolean"/>
+                                    <field name="storefront_published" widget="boolean_toggle"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- Action for Storefront Brands -->
+    <record id="action_dawaio_brand" model="ir.actions.act_window">
+        <field name="name">Storefront Brands</field>
+        <field name="res_model">dawaio.brand</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Create your first Dawaio Brand
+            </p>
+            <p>
+                Brands power the "Shop by Brand" feature on the Dawaio website.
+            </p>
+        </field>
+    </record>
+</odoo>

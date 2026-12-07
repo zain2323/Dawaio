@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Top-level Dawaio Menu -->
+    <menuitem id="menu_dawaio_root"
+              name="Dawaio"
+              sequence="35"
+              groups="base.group_user"/>
+
+    <!-- Sub-menu 1: Storefront Categories -->
+    <menuitem id="menu_dawaio_categories"
+              name="Storefront Categories"
+              parent="menu_dawaio_root"
+              action="action_dawaio_category"
+              sequence="10"/>
+
+    <!-- Sub-menu 2: Storefront Brands -->
+    <menuitem id="menu_dawaio_brands"
+              name="Storefront Brands"
+              parent="menu_dawaio_root"
+              action="action_dawaio_brand"
+              sequence="15"/>
+
+    <!-- Sub-menu 3: Published Products -->
+    <menuitem id="menu_dawaio_published_products"
+              name="Published Products"
+              parent="menu_dawaio_root"
+              action="action_dawaio_published_products"
+              sequence="20"/>
+</odoo>

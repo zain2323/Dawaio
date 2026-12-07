@@ -1,0 +1,152 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Extend Product Template Form View with Header Buttons and Dawaio Tab -->
+    <record id="view_product_template_form_dawaio" model="ir.ui.view">
+        <field name="name">product.template.form.dawaio</field>
+        <field name="model">product.template</field>
+        <field name="inherit_id" ref="product.product_template_form_view"/>
+        <field name="arch" type="xml">
+            <xpath expr="//header" position="inside">
+                <button name="action_push_to_website"
+                        type="object"
+                        string="Push to Website"
+                        class="btn-primary"/>
+                <button name="action_unpublish_from_website"
+                        type="object"
+                        string="Remove from Website"
+                        class="btn-secondary"
+                        invisible="not storefront_published"/>
+            </xpath>
+
+            <xpath expr="//field[@name='categ_id']" position="after">
+                <field name="dawaio_brand_id" placeholder="e.g. GSK, Abbott"/>
+            </xpath>
+
+            <xpath expr="//notebook" position="inside">
+                <page string="Dawaio" name="dawaio_storefront">
+                    <group>
+                        <group string="Website Publishing &amp; Live Inventory">
+                            <field name="storefront_published" widget="boolean_toggle"/>
+                            <field name="storefront_available_qty"/>
+                            <field name="storefront_in_stock"/>
+                            <field name="min_shelf_life_days"/>
+                            <field name="max_qty_per_order"/>
+                            <field name="last_pushed_at"/>
+                        </group>
+                        <group string="Categories, Brand &amp; Pricing">
+                            <field name="dawaio_brand_id" placeholder="e.g. GSK, Abbott"/>
+                            <field name="dawaio_category_ids" widget="many2many_tags"/>
+                            <field name="is_rx" widget="boolean_toggle"/>
+                            <field name="compare_price"/>
+                        </group>
+                    </group>
+
+                    <group>
+                        <group string="Pharmacy Details">
+                            <field name="generic_name" placeholder="e.g. Paracetamol"/>
+                            <field name="dosage_form"/>
+                            <field name="strength" placeholder="e.g. 500 mg"/>
+                            <field name="pack_size" placeholder="e.g. 20 tablets"/>
+                            <field name="manufacturer" placeholder="e.g. GSK"/>
+                            <field name="drap_reg_no" placeholder="e.g. 012345"/>
+                        </group>
+                        <group string="URL &amp; SEO">
+                            <field name="slug" placeholder="Auto-generated from product name"/>
+                            <field name="seo_title"/>
+                            <field name="seo_description"/>
+                        </group>
+                    </group>
+
+                    <group string="Website Content">
+                        <field name="web_description" placeholder="Plain description shown on the product page..."/>
+                        <field name="usage_info" placeholder="How to use / dosage instructions..."/>
+                        <field name="warnings" placeholder="Safety warnings and precautions..."/>
+                    </group>
+                </page>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Extend Product Template List View with Website Push Toggle & Stock Status -->
+    <record id="view_product_template_tree_dawaio" model="ir.ui.view">
+        <field name="name">product.template.list.dawaio</field>
+        <field name="model">product.template</field>
+        <field name="inherit_id" ref="product.product_template_tree_view"/>
+        <field name="arch" type="xml">
+            <xpath expr="//list" position="inside">
+                <field name="dawaio_brand_id" optional="show"/>
+                <field name="dawaio_category_ids" widget="many2many_tags" optional="show"/>
+                <field name="is_rx" optional="show"/>
+                <field name="storefront_available_qty" string="Web Stock Qty" optional="show"/>
+                <field name="storefront_in_stock" string="Web In Stock" optional="show"/>
+                <field name="storefront_published" string="Push to Website" widget="boolean_toggle" optional="show"/>
+                <field name="last_pushed_at" optional="hide"/>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Extend Product Search View with Dawaio Filters -->
+    <record id="view_product_template_search_dawaio" model="ir.ui.view">
+        <field name="name">product.template.search.dawaio</field>
+        <field name="model">product.template</field>
+        <field name="inherit_id" ref="product.product_template_search_view"/>
+        <field name="arch" type="xml">
+            <xpath expr="//search" position="inside">
+                <separator/>
+                <filter string="Published on Dawaio Website"
+                        name="filter_dawaio_published"
+                        domain="[('storefront_published', '=', True)]"/>
+                <filter string="Prescription Required (Rx)"
+                        name="filter_dawaio_rx"
+                        domain="[('is_rx', '=', True)]"/>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Action: Published Products in Dawaio Menu -->
+    <record id="action_dawaio_published_products" model="ir.actions.act_window">
+        <field name="name">Published Products</field>
+        <field name="res_model">product.template</field>
+        <field name="view_mode">list,kanban,form</field>
+        <field name="context">{"search_default_filter_dawaio_published": 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                No products are published to the Dawaio website yet
+            </p>
+            <p>
+                Remove the filter above or open any product, tick <b>Push to Website</b>,
+                or select multiple products and click <b>Action → Push to Dawaio Website</b>.
+            </p>
+        </field>
+    </record>
+
+    <!-- Server Action (product.template): Push Selected Products + Inventory + Image + Details to Website -->
+    <record id="action_server_push_products_to_website" model="ir.actions.server">
+        <field name="name">Push to Dawaio Website (Sync Inventory, Image &amp; Details)</field>
+        <field name="model_id" ref="product.model_product_template"/>
+        <field name="binding_model_id" ref="product.model_product_template"/>
+        <field name="binding_view_types">list,form</field>
+        <field name="state">code</field>
+        <field name="code">action = records.action_push_to_website()</field>
+    </record>
+
+    <!-- Server Action (product.template): Unpublish Selected Products from Website -->
+    <record id="action_server_unpublish_products_from_website" model="ir.actions.server">
+        <field name="name">Remove from Dawaio Website</field>
+        <field name="model_id" ref="product.model_product_template"/>
+        <field name="binding_model_id" ref="product.model_product_template"/>
+        <field name="binding_view_types">list,form</field>
+        <field name="state">code</field>
+        <field name="code">action = records.action_unpublish_from_website()</field>
+    </record>
+
+    <!-- Server Action (product.product variants): Push Selected Products to Website -->
+    <record id="action_server_push_variants_to_website" model="ir.actions.server">
+        <field name="name">Push to Dawaio Website (Sync Inventory, Image &amp; Details)</field>
+        <field name="model_id" ref="product.model_product_product"/>
+        <field name="binding_model_id" ref="product.model_product_product"/>
+        <field name="binding_view_types">list,form</field>
+        <field name="state">code</field>
+        <field name="code">action = records.action_push_to_website()</field>
+    </record>
+</odoo>

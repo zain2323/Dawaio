@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Extend Sale Order Form View with Dawaio Website Info -->
+    <record id="view_sale_order_form_dawaio" model="ir.ui.view">
+        <field name="name">sale.order.form.dawaio</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale.view_order_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//notebook" position="inside">
+                <page string="Dawaio Website" name="dawaio_web_order" invisible="not is_dawaio_web_order">
+                    <group>
+                        <group string="Customer &amp; Delivery Details">
+                            <field name="is_dawaio_web_order" readonly="1"/>
+                            <field name="dawaio_phone" readonly="1"/>
+                            <field name="dawaio_city" readonly="1"/>
+                            <field name="dawaio_address" readonly="1"/>
+                            <field name="dawaio_delivery_notes" readonly="1"/>
+                        </group>
+                        <group string="Order Metadata">
+                            <field name="dawaio_requires_rx" readonly="1"/>
+                            <field name="dawaio_delivery_fee" readonly="1"/>
+                            <field name="dawaio_access_token" readonly="1"/>
+                        </group>
+                    </group>
+                </page>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Action: Website Sale Orders -->
+    <record id="action_dawaio_web_orders" model="ir.actions.act_window">
+        <field name="name">Website Orders</field>
+        <field name="res_model">sale.order</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('is_dawaio_web_order', '=', True)]</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                No website orders yet
+            </p>
+            <p>
+                Orders placed on the Dawaio website automatically appear here as Sale Orders.
+            </p>
+        </field>
+    </record>
+
+    <!-- Action: Website Customers -->
+    <record id="action_dawaio_web_customers" model="ir.actions.act_window">
+        <field name="name">Website Customers</field>
+        <field name="res_model">res.partner</field>
+        <field name="view_mode">list,kanban,form</field>
+        <field name="domain">[('is_dawaio_customer', '=', True)]</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                No website customers yet
+            </p>
+            <p>
+                Customers are automatically created (or matched by phone number) when they place an order on the website.
+            </p>
+        </field>
+    </record>
+
+    <!-- Menu items under Dawaio Root Menu -->
+    <menuitem id="menu_dawaio_web_orders"
+              name="Website Orders"
+              parent="dawaio_push_products_by_zv.menu_dawaio_root"
+              action="action_dawaio_web_orders"
+              sequence="30"/>
+
+    <menuitem id="menu_dawaio_web_customers"
+              name="Website Customers"
+              parent="dawaio_push_products_by_zv.menu_dawaio_root"
+              action="action_dawaio_web_customers"
+              sequence="40"/>
+</odoo>

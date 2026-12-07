@@ -1,0 +1,5 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_dawaio_category_user,dawaio.category.user,model_dawaio_category,base.group_user,1,1,1,1
+access_dawaio_category_manager,dawaio.category.manager,model_dawaio_category,dawaio_push_products_by_zv.group_dawaio_manager,1,1,1,1
+access_dawaio_brand_user,dawaio.brand.user,model_dawaio_brand,base.group_user,1,1,1,1
+access_dawaio_brand_manager,dawaio.brand.manager,model_dawaio_brand,dawaio_push_products_by_zv.group_dawaio_manager,1,1,1,1
