@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <record id="dw_cat_pain" model="product.public.category"><field name="name">Pain relief</field><field name="sequence">10</field></record>
+    <record id="dw_cat_cold" model="product.public.category"><field name="name">Cold &amp; flu</field><field name="sequence">20</field></record>
+    <record id="dw_cat_vitamins" model="product.public.category"><field name="name">Vitamins &amp; supplements</field><field name="sequence">30</field></record>
+    <record id="dw_cat_diabetes" model="product.public.category"><field name="name">Diabetes care</field><field name="sequence">40</field></record>
+    <record id="dw_cat_skin" model="product.public.category"><field name="name">Skin care</field><field name="sequence">50</field></record>
+    <record id="dw_cat_baby" model="product.public.category"><field name="name">Baby &amp; mother</field><field name="sequence">60</field></record>
+</odoo>

@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Adds a "Medicine details" panel on the standard Odoo product page -->
+    <template id="product_medicine_details" inherit_id="website_sale.product" name="Dawaio medicine details">
+        <xpath expr="//div[@id='product_details']" position="inside">
+            <div class="dw-details" t-if="product.dw_brand or product.dw_generic_name or product.dw_strength or product.dw_pack_size or product.dw_requires_rx">
+                <h4>Medicine details</h4>
+                <dl>
+                    <t t-if="product.dw_brand"><dt>Brand</dt><dd t-out="product.dw_brand"/></t>
+                    <t t-if="product.dw_generic_name"><dt>Generic name</dt><dd t-out="product.dw_generic_name"/></t>
+                    <t t-if="product.dw_strength"><dt>Strength / form</dt><dd t-out="product.dw_strength"/></t>
+                    <t t-if="product.dw_pack_size"><dt>Pack size</dt><dd t-out="product.dw_pack_size"/></t>
+                </dl>
+                <p t-if="product.dw_requires_rx" class="dw-rx-note">
+                    <i class="fa fa-file-text-o"/> Prescription required. Our pharmacist will verify it before dispatch.
+                </p>
+            </div>
+        </xpath>
+    </template>
+</odoo>

@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="dw_product_template_form" model="ir.ui.view">
+        <field name="name">product.template.form.dawaio</field>
+        <field name="model">product.template</field>
+        <field name="inherit_id" ref="product.product_template_form_view"/>
+        <field name="arch" type="xml">
+            <xpath expr="//sheet" position="inside">
+                <group string="Pharmacy details (shown on website)" name="dw_pharmacy">
+                    <group>
+                        <field name="dw_brand"/>
+                        <field name="dw_generic_name"/>
+                    </group>
+                    <group>
+                        <field name="dw_strength"/>
+                        <field name="dw_pack_size"/>
+                        <field name="dw_requires_rx"/>
+                    </group>
+                </group>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="dw_company_form" model="ir.ui.view">
+        <field name="name">res.company.form.dawaio</field>
+        <field name="model">res.company</field>
+        <field name="inherit_id" ref="base.view_company_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//sheet" position="inside">
+                <group string="Pharmacy licence (shown in website footer)" name="dw_licence">
+                    <field name="dw_drug_licence"/>
+                    <field name="dw_pharmacist_name"/>
+                    <field name="dw_pharmacist_reg"/>
+                </group>
+            </xpath>
+        </field>
+    </record>
+</odoo>

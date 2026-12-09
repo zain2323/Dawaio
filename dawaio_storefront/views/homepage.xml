@@ -1,0 +1,116 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- One product card, fed by the dict built in controllers/main.py -->
+    <template id="product_card" name="Dawaio product card">
+        <t t-set="p" t-value="c['rec']"/>
+        <article class="dw-card">
+            <div class="dw-badges">
+                <span t-if="c['qty'] is not None and c['in_stock'] and c['qty'] > 0" class="dw-badge dw-in"><t t-out="c['qty']"/> in stock</span>
+                <span t-if="not c['in_stock']" class="dw-badge dw-out">Out of stock</span>
+                <span t-if="p.dw_requires_rx" class="dw-badge dw-rx">Prescription</span>
+                <span t-if="c['discount']" class="dw-badge dw-off"><t t-out="c['discount']"/>% off</span>
+            </div>
+            <div class="dw-card-img">
+                <img t-if="c['has_image']" t-att-src="website.image_url(p, 'image_512')" t-att-alt="p.name" loading="lazy" width="256" height="256"/>
+                <svg t-else="" viewBox="0 0 120 120" aria-hidden="true">
+                    <rect x="30" y="22" width="60" height="78" rx="6" fill="#f8f3f7" stroke="#3A0F34" stroke-width="2"/>
+                    <rect x="30" y="44" width="60" height="14" fill="#EAAA00"/>
+                    <rect x="40" y="70" width="40" height="4" rx="2" fill="#DDE3E8"/>
+                    <rect x="40" y="80" width="28" height="4" rx="2" fill="#DDE3E8"/>
+                </svg>
+            </div>
+            <div class="dw-card-body">
+                <div class="dw-brand" t-if="p.dw_brand" t-out="p.dw_brand"/>
+                <h3 class="dw-name"><a t-att-href="p.website_url" class="dw-stretch" t-out="p.name"/></h3>
+                <div class="dw-meta" t-if="p.dw_strength or p.dw_pack_size">
+                    <t t-out="p.dw_strength"/><t t-if="p.dw_strength and p.dw_pack_size"> · </t><t t-out="p.dw_pack_size"/>
+                </div>
+                <div class="dw-meta" t-if="p.dw_generic_name" t-out="p.dw_generic_name"/>
+                <div class="dw-price">
+                    <span class="dw-now" t-out="c['price']" t-options="{'widget': 'monetary', 'display_currency': c['currency']}"/>
+                    <s class="dw-was" t-if="c['compare']" t-out="c['compare']" t-options="{'widget': 'monetary', 'display_currency': c['currency']}"/>
+                </div>
+                <form t-if="c['single_variant'] and c['in_stock']" action="/shop/cart/update" method="post" class="dw-add">
+                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                    <input type="hidden" name="product_id" t-att-value="c['variant_id']"/>
+                    <input type="hidden" name="product_template_id" t-att-value="p.id"/>
+                    <input type="hidden" name="add_qty" value="1"/>
+                    <button type="submit" class="btn btn-primary w-100">Add to cart</button>
+                </form>
+                <a t-elif="c['in_stock']" t-att-href="p.website_url" class="btn btn-outline-primary w-100 dw-add">Choose options</a>
+            </div>
+        </article>
+    </template>
+
+    <template id="homepage" name="Dawaio homepage">
+        <t t-call="website.layout">
+            <t t-set="additional_title">Dawaio | Online pharmacy</t>
+            <div id="wrap" class="dw-home">
+                <section class="dw-hero">
+                    <div class="dw-container dw-hero-grid">
+                        <div>
+                            <h1>Medicines checked by a pharmacist, at your door.</h1>
+                            <p>Genuine, in-date stock. Order online and pay on delivery.</p>
+                            <div class="dw-hero-cta">
+                                <a href="/shop" class="dw-btn-gold">Shop all products</a>
+                                <a href="#prescriptions" class="dw-btn-ghost">How prescriptions work</a>
+                            </div>
+                        </div>
+                        <svg class="dw-hero-art" viewBox="0 0 360 260" aria-hidden="true">
+                            <g class="dw-rise r1"><rect x="40" y="90" width="110" height="150" rx="8" fill="#fff"/><rect x="40" y="130" width="110" height="26" fill="#EAAA00"/><rect x="56" y="172" width="70" height="6" rx="3" fill="#DDE3E8"/><rect x="56" y="186" width="48" height="6" rx="3" fill="#DDE3E8"/><rect x="56" y="104" width="54" height="10" rx="3" fill="#3A0F34"/></g>
+                            <g class="dw-rise r2"><rect x="170" y="50" width="120" height="190" rx="8" fill="#DDE3E8"/><rect x="170" y="100" width="120" height="28" fill="#3A0F34"/><rect x="186" y="150" width="80" height="6" rx="3" fill="#fff"/><rect x="186" y="164" width="56" height="6" rx="3" fill="#fff"/><path d="M222 62h12v10h10v12h-10v10h-12V84h-10V72h10z" fill="#EAAA00"/></g>
+                            <g class="dw-rise r3"><rect x="300" y="120" width="44" height="120" rx="10" fill="#fff"/><rect x="306" y="104" width="32" height="20" rx="4" fill="#EAAA00"/><rect x="300" y="160" width="44" height="30" fill="#3A0F34"/></g>
+                        </svg>
+                    </div>
+                </section>
+
+                <section class="dw-trust">
+                    <div class="dw-container dw-trust-grid">
+                        <div><i class="fa fa-user-md"/> Pharmacist verified</div>
+                        <div><i class="fa fa-calendar-check-o"/> Only in-date stock</div>
+                        <div><i class="fa fa-truck"/> Delivered to you</div>
+                        <div><i class="fa fa-money"/> Cash on delivery</div>
+                    </div>
+                </section>
+
+                <section class="dw-section" t-if="dw_categories">
+                    <div class="dw-container">
+                        <h2>Shop by category</h2>
+                        <div class="dw-cat-grid">
+                            <a t-foreach="dw_categories" t-as="cat" t-att-href="'/shop?category=%s' % cat.id" class="dw-cat">
+                                <i class="fa fa-plus-square-o"/>
+                                <span t-out="cat.name"/>
+                            </a>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="dw-section">
+                    <div class="dw-container">
+                        <div class="dw-section-head">
+                            <h2>Popular medicines</h2>
+                            <a href="/shop">View all</a>
+                        </div>
+                        <p t-if="not dw_products" class="dw-empty">No products are published yet. Publish products in Odoo (Website → eCommerce → Products) and they appear here.</p>
+                        <div class="dw-grid">
+                            <t t-foreach="dw_products" t-as="c">
+                                <t t-call="dawaio_storefront.product_card"/>
+                            </t>
+                        </div>
+                    </div>
+                </section>
+
+                <section id="prescriptions" class="dw-section dw-steps">
+                    <div class="dw-container">
+                        <h2>How prescriptions work</h2>
+                        <div class="dw-steps-grid">
+                            <div><b>1</b><h3>Add your medicines</h3><p>Items marked "Prescription" need a valid prescription from your doctor.</p></div>
+                            <div><b>2</b><h3>Place your order</h3><p>Checkout with your delivery details and choose cash on delivery.</p></div>
+                            <div><b>3</b><h3>Pharmacist verifies</h3><p>Our pharmacist contacts you to verify the prescription before dispatch.</p></div>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </t>
+    </template>
+</odoo>

@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="logo" name="Dawaio logo">
+        <a href="/" class="dw-logo" aria-label="Dawaio home">
+            <svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true">
+                <rect width="28" height="28" rx="7" fill="#3A0F34"/>
+                <path d="M11.5 6h5v5.5H22v5h-5.5V22h-5v-5.5H6v-5h5.5z" fill="#EAAA00"/>
+            </svg>
+            <span>Dawaio</span>
+        </a>
+    </template>
+
+    <template id="header" name="Dawaio header">
+        <t t-set="dw_company" t-value="website.sudo().company_id"/>
+        <t t-set="dw_order" t-value="website.sale_get_order()"/>
+        <t t-set="dw_cats" t-value="request.env['product.public.category'].search(website.website_domain() + [('parent_id', '=', False)], limit=7)"/>
+        <a class="dw-skip" href="#wrap">Skip to content</a>
+        <div class="dw-topbar" t-if="dw_company.phone">
+            <span>Need help? Speak to a pharmacist:</span>
+            <a t-att-href="'tel:%s' % dw_company.phone" t-out="dw_company.phone"/>
+        </div>
+        <header id="top" class="dw-header" data-anchor="true" data-name="Header">
+            <div class="dw-container dw-header-row">
+                <t t-call="dawaio_storefront.logo"/>
+                <form class="dw-search" action="/shop" method="get" role="search">
+                    <input type="search" name="search" t-att-value="search if search else ''"
+                           placeholder="Search medicines, brands or health needs" aria-label="Search products"/>
+                    <button type="submit" aria-label="Search"><i class="fa fa-search"/></button>
+                </form>
+                <div class="dw-actions">
+                    <t t-if="request.env.user._is_public()">
+                        <a class="dw-icon-btn" href="/web/login" aria-label="Sign in"><i class="fa fa-user-o"/></a>
+                    </t>
+                    <t t-else="">
+                        <a class="dw-icon-btn" href="/my/home" aria-label="My account"><i class="fa fa-user"/></a>
+                    </t>
+                    <a class="dw-icon-btn dw-cart" href="/shop/cart" aria-label="Cart">
+                        <i class="fa fa-shopping-bag"/>
+                        <span class="dw-cart-count" t-if="dw_order and dw_order.cart_quantity" t-out="dw_order.cart_quantity"/>
+                    </a>
+                </div>
+            </div>
+            <nav class="dw-container dw-catnav" aria-label="Categories">
+                <a href="/shop">All products</a>
+                <a t-foreach="dw_cats" t-as="c" t-att-href="'/shop?category=%s' % c.id" t-out="c.name"/>
+                <details class="dw-mobile-nav">
+                    <summary aria-label="Open menu"><i class="fa fa-bars"/> Menu</summary>
+                    <div>
+                        <a href="/shop">All products</a>
+                        <a t-foreach="dw_cats" t-as="c" t-att-href="'/shop?category=%s' % c.id" t-out="c.name"/>
+                        <a href="/contactus">Contact us</a>
+                    </div>
+                </details>
+            </nav>
+        </header>
+    </template>
+
+    <template id="footer" name="Dawaio footer">
+        <t t-set="dw_company" t-value="website.sudo().company_id"/>
+        <t t-set="dw_cats" t-value="request.env['product.public.category'].search(website.website_domain() + [('parent_id', '=', False)], limit=6)"/>
+        <footer id="bottom" class="dw-footer" data-anchor="true" data-name="Footer">
+            <div class="dw-container dw-footer-grid">
+                <div>
+                    <t t-call="dawaio_storefront.logo"/>
+                    <p>Genuine medicines, checked by a pharmacist and delivered to your door.</p>
+                    <p class="dw-contact"><i class="fa fa-phone"/> <t t-out="dw_company.phone or ''"/></p>
+                    <p class="dw-contact"><i class="fa fa-envelope-o"/> <t t-out="dw_company.email or ''"/></p>
+                </div>
+                <div>
+                    <h4>Shop</h4>
+                    <a href="/shop">All products</a>
+                    <a t-foreach="dw_cats" t-as="c" t-att-href="'/shop?category=%s' % c.id" t-out="c.name"/>
+                </div>
+                <div>
+                    <h4>Help</h4>
+                    <a href="/my/orders">My orders</a>
+                    <a href="/shop/cart">Cart</a>
+                    <a href="/contactus">Contact us</a>
+                </div>
+            </div>
+            <div class="dw-footer-bottom">
+                <div class="dw-container">
+                    <span t-if="dw_company.dw_drug_licence">Drug licence: <t t-out="dw_company.dw_drug_licence"/></span>
+                    <span t-if="dw_company.dw_pharmacist_name">Pharmacist: <t t-out="dw_company.dw_pharmacist_name"/>
+                        <t t-if="dw_company.dw_pharmacist_reg">(Reg. <t t-out="dw_company.dw_pharmacist_reg"/>)</t></span>
+                    <span>Medicines are not a substitute for medical advice. Prescription items are dispensed only after pharmacist verification.</span>
+                </div>
+            </div>
+        </footer>
+    </template>
+
+    <template id="shared_shell" inherit_id="website.layout" name="Dawaio shell" priority="90">
+        <xpath expr="//header[@id='top']" position="replace">
+            <div class="dw-shell"><t t-call="dawaio_storefront.header"/></div>
+        </xpath>
+        <xpath expr="//footer[@id='bottom']" position="replace">
+            <div class="dw-shell"><t t-call="dawaio_storefront.footer"/></div>
+        </xpath>
+    </template>
+</odoo>
