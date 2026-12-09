@@ -10,10 +10,86 @@
         </a>
     </template>
 
+    <!-- Reusable aesthetic category filter dropdown driven strictly by Odoo product.public.category -->
+    <template id="category_dropdown" name="Dawaio category filter dropdown">
+        <t t-set="dw_dd_items" t-value="dw_cat_tree.get('items', [])"/>
+        <t t-set="dw_dd_total" t-value="dw_cat_tree.get('total_products', 0)"/>
+        <t t-set="dw_dd_base" t-value="dw_dd_base_url or '/shop'"/>
+        <t t-set="dw_dd_hash" t-value="dw_dd_anchor or ''"/>
+        <details t-attf-class="dw-cat-dd #{'dw-cat-dd-right' if dw_dd_align == 'right' else ''}">
+            <summary t-attf-class="dw-cat-dd-trigger #{'is-active' if dw_active_cat else ''}" aria-haspopup="menu">
+                <svg class="dw-cat-dd-ico" width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                    <path d="M2 4h12M4.5 8h7M6.5 12h3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+                </svg>
+                <span class="dw-cat-dd-text">
+                    <t t-if="dw_active_cat">
+                        <span class="dw-cat-dd-prefix">Category:</span>
+                        <span class="dw-cat-dd-label" t-out="dw_active_cat.name"/>
+                    </t>
+                    <t t-else="">
+                        <span class="dw-cat-dd-label">Filter by category</span>
+                    </t>
+                </span>
+                <svg class="dw-cat-dd-chev" width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                    <path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+            </summary>
+            <div class="dw-cat-dd-panel" role="menu">
+                <div class="dw-cat-dd-head">
+                    <span class="dw-cat-dd-title">
+                        Categories
+                        <span class="dw-cat-dd-pill" t-out="len(dw_dd_items)"/>
+                    </span>
+                    <a t-if="dw_active_cat" class="dw-cat-dd-reset" t-att-href="dw_dd_base + dw_dd_hash">Clear</a>
+                </div>
+                <div class="dw-cat-dd-search" t-if="len(dw_dd_items) &gt; 5">
+                    <i class="fa fa-search" aria-hidden="true"/>
+                    <input type="search" class="dw-cat-dd-filter" placeholder="Find a category..." aria-label="Filter categories"/>
+                </div>
+                <div class="dw-cat-dd-list">
+                    <a role="menuitem"
+                       t-att-href="dw_dd_base + dw_dd_hash"
+                       t-attf-class="dw-cat-dd-item dw-cat-dd-all #{'is-selected' if not dw_active_cat else ''}"
+                       data-name="all products">
+                        <span class="dw-cat-dd-item-main">
+                            <span class="dw-cat-dd-dot"/>
+                            <span>All products</span>
+                        </span>
+                        <span class="dw-cat-dd-meta">
+                            <span t-if="dw_dd_total" class="dw-cat-dd-count" t-out="dw_dd_total"/>
+                            <i t-if="not dw_active_cat" class="fa fa-check dw-cat-dd-check" aria-hidden="true"/>
+                        </span>
+                    </a>
+                    <t t-foreach="dw_dd_items" t-as="item">
+                        <t t-set="is_sel" t-value="bool(dw_active_cat and dw_active_cat.id == item['id'])"/>
+                        <a role="menuitem"
+                           t-att-href="'%s?category=%s%s' % (dw_dd_base, item['id'], dw_dd_hash)"
+                           t-attf-class="dw-cat-dd-item #{'is-selected' if is_sel else ''} #{'is-child' if item['depth'] else ''}"
+                           t-att-style="'--dw-depth: %s' % item['depth']"
+                           t-att-data-name="(item['name'] or '').lower()">
+                            <span class="dw-cat-dd-item-main">
+                                <span class="dw-cat-dd-dot"/>
+                                <span t-out="item['name']"/>
+                            </span>
+                            <span class="dw-cat-dd-meta">
+                                <span t-if="item['count']" class="dw-cat-dd-count" t-out="item['count']"/>
+                                <i t-if="is_sel" class="fa fa-check dw-cat-dd-check" aria-hidden="true"/>
+                            </span>
+                        </a>
+                    </t>
+                    <p t-if="not dw_dd_items" class="dw-cat-dd-empty">No categories available yet.</p>
+                    <p class="dw-cat-dd-empty dw-cat-dd-nomatch" hidden="hidden">No matching categories.</p>
+                </div>
+            </div>
+        </details>
+    </template>
+
     <template id="header" name="Dawaio header">
         <t t-set="dw_company" t-value="website.sudo().company_id"/>
         <t t-set="dw_order" t-value="website.sale_get_order()"/>
-        <t t-set="dw_cats" t-value="request.env['product.public.category'].search(website.website_domain() + [('parent_id', '=', False)], limit=7)"/>
+        <t t-set="dw_cat_tree" t-value="website._dw_category_tree()"/>
+        <t t-set="dw_cats" t-value="dw_cat_tree['roots']"/>
+        <t t-set="dw_active_cat" t-value="website._dw_active_category(category)"/>
         <a class="dw-skip" href="#wrap">Skip to content</a>
         <div class="dw-topbar" t-if="dw_company.phone">
             <span>Need help? Speak to a pharmacist:</span>
@@ -41,23 +117,26 @@
                 </div>
             </div>
             <nav class="dw-container dw-catnav" aria-label="Categories">
-                <a href="/shop">All products</a>
-                <a t-foreach="dw_cats" t-as="c" t-att-href="'/shop?category=%s' % c.id" t-out="c.name"/>
-                <details class="dw-mobile-nav">
-                    <summary aria-label="Open menu"><i class="fa fa-bars"/> Menu</summary>
-                    <div>
-                        <a href="/shop">All products</a>
-                        <a t-foreach="dw_cats" t-as="c" t-att-href="'/shop?category=%s' % c.id" t-out="c.name"/>
-                        <a href="/contactus">Contact us</a>
-                    </div>
-                </details>
+                <t t-call="dawaio_storefront.category_dropdown">
+                    <t t-set="dw_dd_base_url" t-value="'/shop'"/>
+                    <t t-set="dw_dd_anchor" t-value="''"/>
+                    <t t-set="dw_dd_align" t-value="'left'"/>
+                </t>
+                <span class="dw-nav-sep" aria-hidden="true"/>
+                <div class="dw-catnav-links">
+                    <a href="/shop" t-attf-class="#{'is-active' if not dw_active_cat else ''}">All products</a>
+                    <a t-foreach="dw_cats" t-as="c"
+                       t-att-href="'/shop?category=%s' % c.id"
+                       t-attf-class="#{'is-active' if dw_active_cat and dw_active_cat.id == c.id else ''}"
+                       t-out="c.name"/>
+                </div>
             </nav>
         </header>
     </template>
 
     <template id="footer" name="Dawaio footer">
         <t t-set="dw_company" t-value="website.sudo().company_id"/>
-        <t t-set="dw_cats" t-value="request.env['product.public.category'].search(website.website_domain() + [('parent_id', '=', False)], limit=6)"/>
+        <t t-set="dw_cats" t-value="website._dw_category_tree()['roots']"/>
         <footer id="bottom" class="dw-footer" data-anchor="true" data-name="Footer">
             <div class="dw-container dw-footer-grid">
                 <div>

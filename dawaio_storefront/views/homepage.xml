@@ -85,13 +85,27 @@
                     </div>
                 </section>
 
-                <section class="dw-section">
+                <section id="products" class="dw-section">
                     <div class="dw-container">
                         <div class="dw-section-head">
-                            <h2>Popular medicines</h2>
-                            <a href="/shop">View all</a>
+                            <div>
+                                <h2 t-if="dw_active_cat" t-out="dw_active_cat.name"/>
+                                <h2 t-else="">Popular medicines</h2>
+                            </div>
+                            <div class="dw-section-tools">
+                                <t t-call="dawaio_storefront.category_dropdown">
+                                    <t t-set="dw_dd_base_url" t-value="'/'"/>
+                                    <t t-set="dw_dd_anchor" t-value="'#products'"/>
+                                    <t t-set="dw_dd_align" t-value="'right'"/>
+                                </t>
+                                <a class="dw-view-all" t-att-href="('/shop?category=%s' % dw_active_cat.id) if dw_active_cat else '/shop'">View all</a>
+                            </div>
                         </div>
-                        <p t-if="not dw_products" class="dw-empty">No products are published yet. Publish products in Odoo (Website → eCommerce → Products) and they appear here.</p>
+                        <p t-if="not dw_products and dw_active_cat" class="dw-empty">
+                            No published products in <strong t-out="dw_active_cat.name"/> yet.
+                            <a href="/#products" class="dw-inline-reset">Show all products</a>
+                        </p>
+                        <p t-elif="not dw_products" class="dw-empty">No products are published yet. Publish products in Odoo (Website → eCommerce → Products) and they appear here.</p>
                         <div class="dw-grid">
                             <t t-foreach="dw_products" t-as="c">
                                 <t t-call="dawaio_storefront.product_card"/>

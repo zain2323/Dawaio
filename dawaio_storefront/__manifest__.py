@@ -6,7 +6,6 @@
     "license": "LGPL-3",
     "depends": ["website_sale", "website_sale_stock"],
     "data": [
-        "data/categories.xml",
         "views/backend_views.xml",
         "views/site_shell.xml",
         "views/homepage.xml",
@@ -15,6 +14,7 @@
     "assets": {
         "web.assets_frontend": [
             "dawaio_storefront/static/src/scss/dawaio.scss",
+            "dawaio_storefront/static/src/js/dawaio.js",
         ],
     },
     "installable": True,

@@ -4,20 +4,26 @@ from odoo.http import request
 
 
 class DawaioHome(Website):
-    """Serve the Dawaio homepage with live products from Odoo."""
+    """Serve the Dawaio homepage with live products and dynamic Odoo categories."""
 
     @http.route("/", auth="public", website=True, sitemap=True)
-    def index(self, **kw):
+    def index(self, category=None, **kw):
         website = request.website
+        cat_data = website._dw_category_tree()
+        active_cat = website._dw_active_category(category)
+
+        domain = list(website.sale_product_domain())
+        if active_cat:
+            domain.append(("public_categ_ids", "child_of", active_cat.id))
+
         products = request.env["product.template"].search(
-            website.sale_product_domain(), order="website_sequence asc", limit=8
-        )
-        categories = request.env["product.public.category"].search(
-            website.website_domain() + [("parent_id", "=", False)], limit=8
+            domain, order="website_sequence asc", limit=8
         )
         return request.render("dawaio_storefront.homepage", {
             "dw_products": [self._card(p) for p in products],
-            "dw_categories": categories,
+            "dw_categories": cat_data["roots"],
+            "dw_cat_tree": cat_data,
+            "dw_active_cat": active_cat,
         })
 
     def _card(self, product):
