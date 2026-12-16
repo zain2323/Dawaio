@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_dawaio_config_form" model="ir.ui.view">
+        <field name="name">dawaio.wallet.config.form</field>
+        <field name="model">dawaio.wallet.config</field>
+        <field name="arch" type="xml">
+            <form create="0" delete="0">
+                <sheet>
+                    <div class="alert alert-warning" role="alert"
+                         invisible="wallet_program_id and points_program_id">
+                        Select (or create under Sales &gt; Products &gt; Discount &amp; Loyalty) an
+                        eWallet program and a Loyalty program below.
+                    </div>
+                    <h1><field name="name"/></h1>
+                    <group string="Points rules">
+                        <field name="rs_per_point_earned"/>
+                        <field name="point_value"/>
+                        <field name="whole_points"/>
+                        <field name="earn_basis"/>
+                        <field name="earn_on_delivery"/>
+                        <field name="max_points_redeem_percent"/>
+                    </group>
+                    <group string="Accounting (optional but recommended)">
+                        <field name="liability_account_id"/>
+                        <field name="topup_journal_id"/>
+                    </group>
+                    <group string="Technical (created automatically)">
+                        <field name="wallet_program_id"/>
+                        <field name="points_program_id"/>
+                        <field name="wallet_product_id"/>
+                        <field name="points_product_id"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_wallet_config" model="ir.actions.act_window">
+        <field name="name">Settings</field>
+        <field name="res_model">dawaio.wallet.config</field>
+        <field name="view_mode">form</field>
+        <field name="res_id" ref="config_default"/>
+    </record>
+</odoo>

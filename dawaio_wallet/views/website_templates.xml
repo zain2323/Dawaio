@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="dawaio_wallet_cart_total" inherit_id="website_sale.total" name="Dawaio Wallet &amp; Points Summary">
+        <xpath expr="//tr[@id='order_total']" position="before">
+            <tr t-if="website_sale_order.dawaio_wallet_used" id="dawaio_order_wallet">
+                <td colspan="2" class="border-0 ps-0 pt-0 pb-2 text-success">
+                    Wallet Payment
+                </td>
+                <td class="text-end border-0 pe-0 pt-0 pb-2 text-success">
+                    <span t-out="-website_sale_order.dawaio_wallet_used"
+                          class="monetary_field"
+                          style="white-space: nowrap;"
+                          t-options="{'widget': 'monetary', 'display_currency': website_sale_order.currency_id}"/>
+                </td>
+            </tr>
+            <tr t-if="website_sale_order.dawaio_points_discount" id="dawaio_order_points">
+                <td colspan="2" class="border-0 ps-0 pt-0 pb-2 text-success">
+                    Loyalty Points (<t t-out="website_sale_order.dawaio_points_used"/> pts)
+                </td>
+                <td class="text-end border-0 pe-0 pt-0 pb-2 text-success">
+                    <span t-out="-website_sale_order.dawaio_points_discount"
+                          class="monetary_field"
+                          style="white-space: nowrap;"
+                          t-options="{'widget': 'monetary', 'display_currency': website_sale_order.currency_id}"/>
+                </td>
+            </tr>
+        </xpath>
+
+        <xpath expr="//div[@id='cart_total']" position="after">
+            <t t-if="website_sale_order and website_sale_order.website_order_line and website_sale_order.state in ('draft', 'sent') and not request.env.user._is_public()">
+                <t t-set="dw_cfg" t-value="request.env['dawaio.wallet.config'].get()"/>
+                <t t-set="dw_partner" t-value="request.env.user.partner_id"/>
+                <t t-set="dw_wallet_avail" t-value="dw_partner.sudo()._dawaio_available('wallet', exclude_order=website_sale_order)"/>
+                <t t-set="dw_points_avail" t-value="dw_partner.sudo()._dawaio_available('points', exclude_order=website_sale_order)"/>
+                <t t-set="dw_has_applied" t-value="bool(website_sale_order.dawaio_wallet_used or website_sale_order.dawaio_points_used)"/>
+                <t t-set="dw_error" t-value="request.session.pop('dawaio_wallet_error', None)"/>
+                <div t-if="dw_wallet_avail &gt; 0 or dw_points_avail &gt; 0 or dw_has_applied"
+                     id="dawaio_wallet_box" class="card mt-3 p-3 border">
+                    <h6 class="mb-2">Wallet &amp; Loyalty Points</h6>
+                    <div t-if="dw_error" class="alert alert-danger py-2 px-3 small mb-2" role="alert">
+                        <t t-out="dw_error"/>
+                    </div>
+                    <form action="/shop/dawaio_wallet/apply" method="post" class="d-flex flex-column gap-2">
+                        <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                        <input type="hidden" name="redirect" t-att-value="request.httprequest.path"/>
+                        <div t-if="dw_wallet_avail &gt; 0 or website_sale_order.dawaio_wallet_used">
+                            <label class="form-label small mb-1" for="dw_wallet_input">
+                                Wallet balance (Available: <strong t-out="'%.2f' % dw_wallet_avail"/> Rs.)
+                            </label>
+                            <input id="dw_wallet_input" type="number" step="0.01" min="0"
+                                   name="wallet_amount" class="form-control form-control-sm"
+                                   t-att-max="dw_wallet_avail"
+                                   t-att-value="website_sale_order.dawaio_wallet_used or ''"/>
+                        </div>
+                        <div t-if="dw_points_avail &gt; 0 or website_sale_order.dawaio_points_used">
+                            <label class="form-label small mb-1" for="dw_points_input">
+                                Loyalty points (Available: <strong t-out="'%.2f' % dw_points_avail"/> pts)
+                            </label>
+                            <input id="dw_points_input" type="number" min="0"
+                                   t-att-step="'1' if dw_cfg.whole_points else '0.01'"
+                                   name="points" class="form-control form-control-sm"
+                                   t-att-max="dw_points_avail"
+                                   t-att-value="website_sale_order.dawaio_points_used or ''"/>
+                        </div>
+                        <div class="d-flex gap-2 mt-1">
+                            <button type="submit" class="btn btn-sm btn-primary flex-grow-1">
+                                Apply Wallet / Points
+                            </button>
+                        </div>
+                    </form>
+                    <form t-if="dw_has_applied" action="/shop/dawaio_wallet/remove" method="post" class="mt-2">
+                        <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                        <input type="hidden" name="redirect" t-att-value="request.httprequest.path"/>
+                        <button type="submit" class="btn btn-sm btn-outline-secondary w-100">
+                            Remove Wallet / Points
+                        </button>
+                    </form>
+                </div>
+            </t>
+        </xpath>
+    </template>
+</odoo>

@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <menuitem id="menu_dawaio_wallet_root" name="Wallet &amp; Loyalty"
+              web_icon="dawaio_wallet,static/description/icon.svg"
+              groups="group_dawaio_wallet_user" sequence="45"/>
+
+    <menuitem id="menu_wallet_cards" name="Customer Wallets" parent="menu_dawaio_wallet_root"
+              action="action_wallet_cards" sequence="10"/>
+    <menuitem id="menu_points_cards" name="Loyalty Points" parent="menu_dawaio_wallet_root"
+              action="action_points_cards" sequence="20"/>
+    <menuitem id="menu_wallet_history" name="Transactions" parent="menu_dawaio_wallet_root"
+              action="action_wallet_history" sequence="30"/>
+
+    <menuitem id="menu_wallet_operations" name="Operations" parent="menu_dawaio_wallet_root" sequence="40"/>
+    <menuitem id="menu_wallet_topup" name="Top Up Wallet" parent="menu_wallet_operations"
+              action="action_wallet_topup" sequence="10"/>
+    <menuitem id="menu_wallet_adjust" name="Adjust Balance" parent="menu_wallet_operations"
+              action="action_wallet_adjust" sequence="20"
+              groups="group_dawaio_wallet_manager"/>
+
+    <menuitem id="menu_wallet_config" name="Configuration" parent="menu_dawaio_wallet_root"
+              sequence="90" groups="group_dawaio_wallet_manager"/>
+    <menuitem id="menu_wallet_settings" name="Settings" parent="menu_wallet_config"
+              action="action_wallet_config" sequence="10"/>
+</odoo>

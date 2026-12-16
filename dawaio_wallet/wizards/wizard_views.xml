@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_wallet_adjust_wizard" model="ir.ui.view">
+        <field name="name">dawaio.wallet.adjust.wizard.form</field>
+        <field name="model">dawaio.wallet.adjust.wizard</field>
+        <field name="arch" type="xml">
+            <form>
+                <field name="mode" invisible="1"/>
+                <field name="accounting_ready" invisible="1"/>
+                <group>
+                    <field name="partner_id"/>
+                    <field name="account" invisible="mode == 'topup'"/>
+                    <field name="operation" invisible="mode == 'topup'" widget="radio"/>
+                    <field name="current_balance"/>
+                    <field name="amount"/>
+                    <field name="description" required="mode == 'adjust'"/>
+                    <field name="reference"/>
+                    <field name="post_accounting" invisible="mode == 'adjust' or not accounting_ready"/>
+                </group>
+                <div class="alert alert-info" role="alert"
+                     invisible="mode == 'adjust' or accounting_ready">
+                    No accounting entry will be created: set the Liability Account and Journal
+                    in Configuration &gt; Settings.
+                </div>
+                <footer>
+                    <button name="action_confirm" type="object" string="Confirm" class="btn-primary"/>
+                    <button string="Cancel" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_wallet_topup" model="ir.actions.act_window">
+        <field name="name">Top Up Wallet</field>
+        <field name="res_model">dawaio.wallet.adjust.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+        <field name="context">{'default_mode': 'topup'}</field>
+    </record>
+    <record id="action_wallet_adjust" model="ir.actions.act_window">
+        <field name="name">Adjust Balance</field>
+        <field name="res_model">dawaio.wallet.adjust.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+        <field name="context">{'default_mode': 'adjust'}</field>
+    </record>
+
+    <record id="view_wallet_apply_wizard" model="ir.ui.view">
+        <field name="name">dawaio.wallet.apply.wizard.form</field>
+        <field name="model">dawaio.wallet.apply.wizard</field>
+        <field name="arch" type="xml">
+            <form>
+                <field name="currency_id" invisible="1"/>
+                <group>
+                    <group string="Available">
+                        <field name="order_id"/>
+                        <field name="order_amount"/>
+                        <field name="wallet_available"/>
+                        <field name="points_available"/>
+                    </group>
+                    <group string="Use now">
+                        <field name="wallet_amount"/>
+                        <field name="points"/>
+                        <field name="points_discount"/>
+                    </group>
+                </group>
+                <footer>
+                    <button name="action_apply" type="object" string="Apply" class="btn-primary"/>
+                    <button name="action_remove" type="object" string="Remove wallet / points"/>
+                    <button string="Cancel" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+</odoo>

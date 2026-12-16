@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_order_form_dawaio_wallet" model="ir.ui.view">
+        <field name="name">sale.order.form.dawaio.wallet</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale.view_order_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//header" position="inside">
+                <button name="action_dawaio_open_apply_wizard" type="object"
+                        string="Wallet / Points" class="btn-secondary"
+                        invisible="state not in ('draft', 'sent')"/>
+            </xpath>
+            <xpath expr="//notebook" position="inside">
+                <page string="Wallet &amp; Points" name="dawaio_wallet">
+                    <group>
+                        <group string="Customer balances">
+                            <field name="dawaio_partner_wallet"/>
+                            <field name="dawaio_partner_points"/>
+                        </group>
+                        <group string="This order">
+                            <field name="dawaio_wallet_used"/>
+                            <field name="dawaio_points_used"/>
+                            <field name="dawaio_points_discount"/>
+                            <field name="dawaio_points_earned"/>
+                            <field name="dawaio_settled"/>
+                        </group>
+                    </group>
+                </page>
+            </xpath>
+        </field>
+    </record>
+</odoo>

@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_partner_form_dawaio_wallet" model="ir.ui.view">
+        <field name="name">res.partner.form.dawaio.wallet</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="base.view_partner_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <button name="action_dawaio_open_wallet" type="object" class="oe_stat_button"
+                        icon="fa-money" groups="dawaio_wallet.group_dawaio_wallet_user">
+                    <field name="dawaio_wallet_balance" widget="statinfo" string="Wallet (Rs.)"/>
+                </button>
+                <button name="action_dawaio_open_points" type="object" class="oe_stat_button"
+                        icon="fa-star" groups="dawaio_wallet.group_dawaio_wallet_user">
+                    <field name="dawaio_points_balance" widget="statinfo" string="Loyalty Points"/>
+                </button>
+                <button name="action_dawaio_topup" type="object" class="oe_stat_button"
+                        icon="fa-plus-circle" string="Top Up Wallet"
+                        groups="dawaio_wallet.group_dawaio_wallet_user"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

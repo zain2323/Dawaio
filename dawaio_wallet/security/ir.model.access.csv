@@ -1,0 +1,9 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_dawaio_config_user,dawaio.wallet.config user,model_dawaio_wallet_config,group_dawaio_wallet_user,1,0,0,0
+access_dawaio_config_manager,dawaio.wallet.config manager,model_dawaio_wallet_config,group_dawaio_wallet_manager,1,1,0,0
+access_dawaio_card_user,loyalty.card wallet user,loyalty.model_loyalty_card,group_dawaio_wallet_user,1,0,0,0
+access_dawaio_history_user,loyalty.history wallet user,loyalty.model_loyalty_history,group_dawaio_wallet_user,1,0,0,0
+access_dawaio_program_user,loyalty.program wallet user,loyalty.model_loyalty_program,group_dawaio_wallet_user,1,0,0,0
+access_dawaio_adjust_wizard_user,dawaio.wallet.adjust.wizard user,model_dawaio_wallet_adjust_wizard,group_dawaio_wallet_user,1,1,1,1
+access_dawaio_apply_wizard_user,dawaio.wallet.apply.wizard wallet user,model_dawaio_wallet_apply_wizard,group_dawaio_wallet_user,1,1,1,1
+access_dawaio_apply_wizard_salesman,dawaio.wallet.apply.wizard salesman,model_dawaio_wallet_apply_wizard,sales_team.group_sale_salesman,1,1,1,1

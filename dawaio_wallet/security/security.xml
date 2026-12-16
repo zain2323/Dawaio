@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="module_category_dawaio_wallet" model="ir.module.category">
+        <field name="name">Wallet &amp; Loyalty</field>
+    </record>
+    <record id="group_dawaio_wallet_user" model="res.groups">
+        <field name="name">Wallet User (view, top-up)</field>
+        <field name="category_id" ref="module_category_dawaio_wallet"/>
+    </record>
+    <record id="group_dawaio_wallet_manager" model="res.groups">
+        <field name="name">Wallet Manager (adjust, settings)</field>
+        <field name="category_id" ref="module_category_dawaio_wallet"/>
+        <field name="implied_ids" eval="[(4, ref('group_dawaio_wallet_user'))]"/>
+        <field name="users" eval="[(4, ref('base.user_root')), (4, ref('base.user_admin'))]"/>
+    </record>
+</odoo>
