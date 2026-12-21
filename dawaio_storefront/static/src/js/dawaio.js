@@ -13,6 +13,50 @@ const ALLOWED_RX_MIMES = new Set([
 const MAX_RX_BYTES = 10 * 1024 * 1024; // 10 MB
 
 // ---------------------------------------------------------------------------
+// 0. Dark / Light Theme Toggle (persisted in localStorage)
+// ---------------------------------------------------------------------------
+function initDawaioThemeToggle() {
+    const buttons = Array.from(document.querySelectorAll(".dw-theme-toggle"));
+    if (!buttons.length) {
+        return;
+    }
+
+    const applyTheme = (theme) => {
+        const isDark = theme === "dark";
+        document.documentElement.setAttribute("data-dw-theme", isDark ? "dark" : "light");
+        const label = isDark ? "Switch to light mode" : "Switch to dark mode";
+        buttons.forEach((btn) => {
+            btn.setAttribute("aria-pressed", isDark ? "true" : "false");
+            btn.setAttribute("aria-label", label);
+            btn.setAttribute("title", label);
+        });
+    };
+
+    let initial = "light";
+    try {
+        if (localStorage.getItem("dw_theme") === "dark") {
+            initial = "dark";
+        }
+    } catch {
+        // Storage unavailable; stay on default light theme.
+    }
+    applyTheme(initial);
+
+    buttons.forEach((btn) => {
+        btn.addEventListener("click", () => {
+            const current = document.documentElement.getAttribute("data-dw-theme");
+            const next = current === "dark" ? "light" : "dark";
+            try {
+                localStorage.setItem("dw_theme", next);
+            } catch {
+                // Ignore storage quota / private mode restrictions.
+            }
+            applyTheme(next);
+        });
+    });
+}
+
+// ---------------------------------------------------------------------------
 // 1. Dynamic category filter dropdowns (homepage /shop filter widget)
 // ---------------------------------------------------------------------------
 function initDawaioDropdowns() {
@@ -663,6 +707,7 @@ WebsiteSale.include({
 });
 
 function initAll() {
+    initDawaioThemeToggle();
     initDawaioDropdowns();
     initDawaioCatNav();
     getRxModal();

@@ -1,11 +1,51 @@
 from collections import defaultdict
+import re
 
-from odoo import models
+from odoo import _, api, fields, models
+from odoo.exceptions import ValidationError
 from odoo.http import request
+
+DEFAULT_CONTACT_PHONE = "0341 2671505"
+DEFAULT_CONTACT_EMAIL = "nadimushtaq12@gmail.com"
 
 
 class Website(models.Model):
     _inherit = "website"
+
+    dw_hero_banner_interval = fields.Integer(
+        string="Hero Banner Interval (seconds)",
+        default=4,
+        help="Auto-rotation interval in seconds for the homepage hero banner slideshow (3 to 5 seconds).",
+    )
+
+    @api.constrains("dw_hero_banner_interval")
+    def _check_dw_hero_banner_interval(self):
+        for website in self:
+            if not (3 <= (website.dw_hero_banner_interval or 0) <= 5):
+                raise ValidationError(
+                    _("Hero banner rotation interval must be between 3 and 5 seconds.")
+                )
+
+    def _dw_contact_info(self):
+        """Return display and href values for storefront contact details (company record with fallback)."""
+        self.ensure_one()
+        company = self.sudo().company_id
+        phone_display = (company.phone or "").strip() or DEFAULT_CONTACT_PHONE
+        email = (company.email or "").strip() or DEFAULT_CONTACT_EMAIL
+
+        # Normalize local 03xx Pakistani numbers to +923xx for tel: links; preserve existing + numbers.
+        cleaned = re.sub(r"[^\d+]", "", phone_display)
+        if cleaned.startswith("0") and len(cleaned) == 11:
+            tel_number = "+92" + cleaned[1:]
+        else:
+            tel_number = cleaned
+
+        return {
+            "phone_display": phone_display,
+            "phone_href": f"tel:{tel_number}" if tel_number else "",
+            "email": email,
+            "email_href": f"mailto:{email}" if email else "",
+        }
 
     def _dw_category_tree(self):
         """Return all eCommerce categories from Odoo in hierarchical order with live product counts."""
@@ -91,3 +131,12 @@ class Website(models.Model):
         except (TypeError, ValueError):
             return Category
         return Category.search(self.website_domain() + [("id", "=", cat_id)], limit=1)
+
+
+class ResConfigSettings(models.TransientModel):
+    _inherit = "res.config.settings"
+
+    dw_hero_banner_interval = fields.Integer(
+        related="website_id.dw_hero_banner_interval",
+        readonly=False,
+    )

@@ -2,7 +2,7 @@
 <odoo>
     <template id="logo" name="Dawaio logo">
         <a href="/" class="dw-logo" aria-label="Dawaio home">
-            <svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true">
+            <svg width="38" height="38" viewBox="0 0 28 28" aria-hidden="true">
                 <rect width="28" height="28" rx="7" fill="#3A0F34"/>
                 <path d="M11.5 6h5v5.5H22v5h-5.5V22h-5v-5.5H6v-5h5.5z" fill="#EAAA00"/>
             </svg>
@@ -200,19 +200,19 @@
     </template>
 
     <template id="header" name="Dawaio header">
-        <t t-set="dw_company" t-value="website.sudo().company_id"/>
+        <t t-set="dw_contact" t-value="website._dw_contact_info()"/>
         <t t-set="dw_order" t-value="website.sale_get_order()"/>
         <t t-set="dw_cat_tree" t-value="website._dw_category_tree()"/>
         <t t-set="dw_nav_tree" t-value="dw_cat_tree.get('tree', [])"/>
         <t t-set="dw_active_cat" t-value="website._dw_active_category(category)"/>
         <t t-set="dw_active_cat_ids" t-value="website._dw_active_category_ids(dw_active_cat)"/>
         <a class="dw-skip" href="#wrap">Skip to content</a>
-        <div class="dw-topbar" t-if="dw_company.phone">
+        <div class="dw-topbar" t-if="dw_contact['phone_display']">
             <span>Need help? Speak to a pharmacist:</span>
-            <a t-att-href="'tel:%s' % dw_company.phone" t-out="dw_company.phone"/>
+            <a t-att-href="dw_contact['phone_href']" t-out="dw_contact['phone_display']"/>
         </div>
         <header id="top" class="dw-header" data-anchor="true" data-name="Header">
-            <div class="dw-container dw-header-row">
+            <div class="dw-fluid dw-header-row">
                 <t t-call="dawaio_storefront.logo"/>
                 <form class="dw-search" action="/shop" method="get" role="search">
                     <input type="search" name="search" t-att-value="search if search else ''"
@@ -220,19 +220,34 @@
                     <button type="submit" aria-label="Search"><i class="fa fa-search"/></button>
                 </form>
                 <div class="dw-actions">
+                    <a t-if="dw_contact['phone_display']"
+                       class="dw-icon-btn"
+                       t-att-href="dw_contact['phone_href']"
+                       t-att-title="'Call %s' % dw_contact['phone_display']"
+                       aria-label="Call pharmacist">
+                        <i class="fa fa-phone" aria-hidden="true"/>
+                    </a>
+                    <button type="button"
+                            class="dw-icon-btn dw-theme-toggle"
+                            aria-label="Switch to dark mode"
+                            aria-pressed="false"
+                            title="Switch to dark mode">
+                        <i class="fa fa-moon-o dw-theme-ico-moon" aria-hidden="true"/>
+                        <i class="fa fa-sun-o dw-theme-ico-sun" aria-hidden="true"/>
+                    </button>
                     <t t-if="request.env.user._is_public()">
-                        <a class="dw-icon-btn" href="/web/login" aria-label="Sign in"><i class="fa fa-user-o"/></a>
+                        <a class="dw-icon-btn" href="/web/login" aria-label="Sign in" title="Sign in"><i class="fa fa-user-o"/></a>
                     </t>
                     <t t-else="">
-                        <a class="dw-icon-btn" href="/my/home" aria-label="My account"><i class="fa fa-user"/></a>
+                        <a class="dw-icon-btn" href="/my/home" aria-label="My account" title="My account"><i class="fa fa-user"/></a>
                     </t>
-                    <a class="dw-icon-btn dw-cart" href="/shop/cart" aria-label="Cart">
+                    <a class="dw-icon-btn dw-cart" href="/shop/cart" aria-label="Cart" title="Cart">
                         <i class="fa fa-shopping-bag"/>
                         <span class="dw-cart-count" t-if="dw_order and dw_order.cart_quantity" t-out="dw_order.cart_quantity"/>
                     </a>
                 </div>
             </div>
-            <nav class="dw-container dw-catnav" aria-label="Product categories">
+            <nav class="dw-fluid dw-catnav" aria-label="Product categories">
                 <div class="dw-mobile-catbar">
                     <button type="button"
                             class="dw-mobile-cat-btn"
@@ -265,8 +280,8 @@
                                    t-attf-class="dw-nav-link #{'is-active' if is_active else ''}"
                                    t-att-aria-haspopup="'menu' if has_children else None">
                                     <span t-out="node['name']"/>
-                                    <svg t-if="has_children" class="dw-nav-chev" width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-                                        <path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+                                    <svg t-if="has_children" class="dw-nav-chev" width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                                        <path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
                                     </svg>
                                 </a>
                                 <button t-if="has_children"
@@ -292,14 +307,25 @@
 
     <template id="footer" name="Dawaio footer">
         <t t-set="dw_company" t-value="website.sudo().company_id"/>
+        <t t-set="dw_contact" t-value="website._dw_contact_info()"/>
         <t t-set="dw_cats" t-value="website._dw_category_tree()['roots']"/>
         <footer id="bottom" class="dw-footer" data-anchor="true" data-name="Footer">
             <div class="dw-container dw-footer-grid">
                 <div>
                     <t t-call="dawaio_storefront.logo"/>
                     <p>Genuine medicines, checked by a pharmacist and delivered to your door.</p>
-                    <p class="dw-contact"><i class="fa fa-phone"/> <t t-out="dw_company.phone or ''"/></p>
-                    <p class="dw-contact"><i class="fa fa-envelope-o"/> <t t-out="dw_company.email or ''"/></p>
+                    <p class="dw-contact" t-if="dw_contact['phone_display']">
+                        <a class="dw-contact-link" t-att-href="dw_contact['phone_href']">
+                            <i class="fa fa-phone" aria-hidden="true"/>
+                            <span t-out="dw_contact['phone_display']"/>
+                        </a>
+                    </p>
+                    <p class="dw-contact" t-if="dw_contact['email']">
+                        <a class="dw-contact-link" t-att-href="dw_contact['email_href']">
+                            <i class="fa fa-envelope-o" aria-hidden="true"/>
+                            <span t-out="dw_contact['email']"/>
+                        </a>
+                    </p>
                 </div>
                 <div>
                     <h4>Shop</h4>
@@ -325,6 +351,18 @@
     </template>
 
     <template id="shared_shell" inherit_id="website.layout" name="Dawaio shell" priority="90">
+        <xpath expr="//head" position="inside">
+            <script>
+                (function () {
+                    try {
+                        var t = localStorage.getItem("dw_theme");
+                        if (t === "dark" || t === "light") {
+                            document.documentElement.setAttribute("data-dw-theme", t);
+                        }
+                    } catch (e) {}
+                })();
+            </script>
+        </xpath>
         <xpath expr="//header[@id='top']" position="replace">
             <div class="dw-shell"><t t-call="dawaio_storefront.header"/></div>
         </xpath>

@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="dw_home_banner_view_list" model="ir.ui.view">
+        <field name="name">dawaio.home.banner.list</field>
+        <field name="model">dawaio.home.banner</field>
+        <field name="arch" type="xml">
+            <list string="Home Banners" default_order="sequence, id">
+                <field name="sequence" widget="handle"/>
+                <field name="image" widget="image" options="{'size': [120, 48]}" string="Preview"/>
+                <field name="name"/>
+                <field name="link_url" widget="url" optional="show"/>
+                <field name="website_id" groups="website.group_multi_website" optional="show"/>
+                <field name="active" widget="boolean_toggle"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="dw_home_banner_view_form" model="ir.ui.view">
+        <field name="name">dawaio.home.banner.form</field>
+        <field name="model">dawaio.home.banner</field>
+        <field name="arch" type="xml">
+            <form string="Home Banner">
+                <sheet>
+                    <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active"/>
+                    <group>
+                        <group>
+                            <field name="name" placeholder="e.g. Winter Healthcare Offers"/>
+                            <field name="link_url" placeholder="/shop or /shop?category=7"/>
+                            <field name="sequence"/>
+                            <field name="website_id" groups="website.group_multi_website" options="{'no_create': True}"/>
+                            <field name="active" widget="boolean_toggle"/>
+                        </group>
+                        <group>
+                            <field name="image" widget="image" class="w-100"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="dw_home_banner_view_search" model="ir.ui.view">
+        <field name="name">dawaio.home.banner.search</field>
+        <field name="model">dawaio.home.banner</field>
+        <field name="arch" type="xml">
+            <search string="Home Banners">
+                <field name="name"/>
+                <field name="link_url"/>
+                <filter string="Archived" name="inactive" domain="[('active', '=', False)]"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_dw_home_banner" model="ir.actions.act_window">
+        <field name="name">Home Banners</field>
+        <field name="res_model">dawaio.home.banner</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Create your first homepage hero banner
+            </p>
+            <p>
+                Active banners automatically appear as a rotating slideshow on the Dawaio homepage, ordered by sequence.
+            </p>
+        </field>
+    </record>
+
+    <menuitem id="menu_dw_home_banners"
+              name="Home Banners"
+              parent="website.menu_website_global_configuration"
+              action="action_dw_home_banner"
+              groups="website.group_website_restricted_editor"
+              sequence="35"/>
+
+    <record id="res_config_settings_view_form_dw_banner" model="ir.ui.view">
+        <field name="name">res.config.settings.view.form.inherit.dawaio.banner</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="website.res_config_settings_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//block[@id='website_info_settings']" position="inside">
+                <setting string="Homepage Hero Slideshow"
+                         help="Auto-rotation interval for Dawaio homepage banners (3 to 5 seconds).">
+                    <div class="content-group">
+                        <div class="row mt8">
+                            <label class="col-lg-5" string="Rotation Interval (seconds)" for="dw_hero_banner_interval"/>
+                            <field name="dw_hero_banner_interval" class="col-lg-3"/>
+                        </div>
+                    </div>
+                </setting>
+            </xpath>
+        </field>
+    </record>
+</odoo>

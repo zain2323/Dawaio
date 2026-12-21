@@ -51,7 +51,42 @@
         <t t-call="website.layout">
             <t t-set="additional_title">Dawaio | Online pharmacy</t>
             <div id="wrap" class="dw-home">
-                <section class="dw-hero">
+                <section t-if="dw_banners" class="dw-hero-slider" aria-label="Featured banners">
+                    <div id="dwHeroCarousel"
+                         class="carousel slide dw-carousel"
+                         data-bs-ride="carousel"
+                         t-att-data-bs-interval="dw_banner_interval_ms"
+                         data-bs-pause="hover">
+                        <div class="carousel-indicators" t-if="len(dw_banners) &gt; 1">
+                            <t t-foreach="dw_banners" t-as="banner">
+                                <button type="button"
+                                        data-bs-target="#dwHeroCarousel"
+                                        t-att-data-bs-slide-to="str(banner_index)"
+                                        t-att-class="'active' if banner_first else None"
+                                        t-att-aria-current="'true' if banner_first else None"
+                                        t-att-aria-label="'Slide %s: %s' % (banner_index + 1, banner.name)"/>
+                            </t>
+                        </div>
+                        <div class="carousel-inner">
+                            <t t-foreach="dw_banners" t-as="banner">
+                                <div t-attf-class="carousel-item #{'active' if banner_first else ''}">
+                                    <a t-if="banner.link_url" t-att-href="banner.link_url" class="dw-slide-link">
+                                        <img t-att-src="website.image_url(banner, 'image')"
+                                             t-att-alt="banner.name"
+                                             class="d-block w-100 dw-slide-img"
+                                             t-att-loading="'eager' if banner_first else 'lazy'"/>
+                                    </a>
+                                    <img t-else=""
+                                         t-att-src="website.image_url(banner, 'image')"
+                                         t-att-alt="banner.name"
+                                         class="d-block w-100 dw-slide-img"
+                                         t-att-loading="'eager' if banner_first else 'lazy'"/>
+                                </div>
+                            </t>
+                        </div>
+                    </div>
+                </section>
+                <section t-else="" class="dw-hero">
                     <div class="dw-container dw-hero-grid">
                         <div>
                             <h1>Medicines checked by a pharmacist, at your door.</h1>
@@ -70,7 +105,7 @@
                 </section>
 
                 <section class="dw-trust">
-                    <div class="dw-container dw-trust-grid">
+                    <div class="dw-fluid dw-trust-grid">
                         <div><i class="fa fa-user-md"/> Pharmacist verified</div>
                         <div><i class="fa fa-calendar-check-o"/> Only in-date stock</div>
                         <div><i class="fa fa-truck"/> Delivered to you</div>

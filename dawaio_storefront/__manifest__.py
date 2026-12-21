@@ -6,7 +6,9 @@
     "license": "LGPL-3",
     "depends": ["website_sale", "website_sale_stock"],
     "data": [
+        "security/ir.model.access.csv",
         "views/backend_views.xml",
+        "views/home_banner_views.xml",
         "views/site_shell.xml",
         "views/homepage.xml",
         "views/product_page.xml",

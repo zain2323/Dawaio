@@ -1,0 +1,5 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_dawaio_home_banner_public,dawaio.home.banner.public,model_dawaio_home_banner,base.group_public,1,0,0,0
+access_dawaio_home_banner_portal,dawaio.home.banner.portal,model_dawaio_home_banner,base.group_portal,1,0,0,0
+access_dawaio_home_banner_user,dawaio.home.banner.user,model_dawaio_home_banner,base.group_user,1,0,0,0
+access_dawaio_home_banner_editor,dawaio.home.banner.editor,model_dawaio_home_banner,website.group_website_restricted_editor,1,1,1,1

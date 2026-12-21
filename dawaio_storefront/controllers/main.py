@@ -19,11 +19,18 @@ class DawaioHome(Website):
         products = request.env["product.template"].search(
             domain, order="website_sequence asc", limit=8
         )
+        banners = request.env["dawaio.home.banner"].search(
+            website.website_domain(), order="sequence asc, id asc"
+        )
+        interval_sec = website.dw_hero_banner_interval or 4
+        interval_ms = max(3, min(5, interval_sec)) * 1000
         return request.render("dawaio_storefront.homepage", {
             "dw_products": [self._card(p) for p in products],
             "dw_categories": cat_data["roots"],
             "dw_cat_tree": cat_data,
             "dw_active_cat": active_cat,
+            "dw_banners": banners,
+            "dw_banner_interval_ms": interval_ms,
         })
 
     def _card(self, product):
