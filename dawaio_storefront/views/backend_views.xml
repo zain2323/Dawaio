@@ -14,9 +14,68 @@
                     <group>
                         <field name="dw_strength"/>
                         <field name="dw_pack_size"/>
-                        <field name="dw_requires_rx"/>
+                        <field name="prescription_required"/>
                     </group>
                 </group>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="dw_sale_order_form_prescriptions" model="ir.ui.view">
+        <field name="name">sale.order.form.dawaio.prescriptions</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale.view_order_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <button name="action_dw_view_prescriptions"
+                        type="object"
+                        class="oe_stat_button"
+                        icon="fa-file-text-o"
+                        invisible="dw_prescription_count == 0">
+                    <field name="dw_prescription_count" widget="statinfo" string="Prescriptions"/>
+                </button>
+            </xpath>
+            <xpath expr="//field[@name='order_line']/list/field[@name='price_subtotal']" position="before">
+                <field name="prescription_required" optional="hide" readonly="1"/>
+                <field name="prescription_attachment_id" string="Prescription" optional="show" readonly="1"
+                       options="{'no_open': True, 'no_create': True}"/>
+                <button name="action_dw_open_prescription"
+                        type="object"
+                        icon="fa-eye"
+                        title="View Prescription"
+                        invisible="not prescription_attachment_id"/>
+                <button name="action_dw_download_prescription"
+                        type="object"
+                        icon="fa-download"
+                        title="Download Prescription"
+                        invisible="not prescription_attachment_id"/>
+            </xpath>
+            <xpath expr="//notebook" position="inside">
+                <page string="Prescriptions" name="dw_prescriptions"
+                      invisible="not dw_has_prescription_products">
+                    <field name="dw_has_prescription_products" invisible="1"/>
+                    <field name="dw_prescription_line_ids" readonly="1">
+                        <list create="0" delete="0" editable="bottom">
+                            <field name="product_id" string="Product"/>
+                            <field name="product_uom_qty" string="Qty"/>
+                            <field name="prescription_required" string="Rx Required"/>
+                            <field name="prescription_attachment_id" string="Prescription Attachment"
+                                   options="{'no_open': True}"/>
+                            <button name="action_dw_open_prescription"
+                                    type="object"
+                                    string="View"
+                                    icon="fa-eye"
+                                    class="btn-link"
+                                    invisible="not prescription_attachment_id"/>
+                            <button name="action_dw_download_prescription"
+                                    type="object"
+                                    string="Download"
+                                    icon="fa-download"
+                                    class="btn-link"
+                                    invisible="not prescription_attachment_id"/>
+                        </list>
+                    </field>
+                </page>
             </xpath>
         </field>
     </record>

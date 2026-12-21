@@ -1,1 +1,1 @@
-from . import product_template, res_company, website
+from . import product_template, res_company, sale_order, website

@@ -1,9 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
-    <!-- Adds a "Medicine details" panel on the standard Odoo product page -->
+    <!-- Adds a "Medicine details" panel and prescription flag attributes on the standard Odoo product page -->
     <template id="product_medicine_details" inherit_id="website_sale.product" name="Dawaio medicine details">
+        <xpath expr="//form[@action='/shop/cart/update']" position="attributes">
+            <attribute name="t-att-data-dw-rx-required">'1' if product.prescription_required else '0'</attribute>
+            <attribute name="t-att-data-dw-product-name">product.name</attribute>
+        </xpath>
         <xpath expr="//div[@id='product_details']" position="inside">
-            <div class="dw-details" t-if="product.dw_brand or product.dw_generic_name or product.dw_strength or product.dw_pack_size or product.dw_requires_rx">
+            <div class="dw-details" t-if="product.dw_brand or product.dw_generic_name or product.dw_strength or product.dw_pack_size or product.prescription_required">
                 <h4>Medicine details</h4>
                 <dl>
                     <t t-if="product.dw_brand"><dt>Brand</dt><dd t-out="product.dw_brand"/></t>
@@ -11,9 +15,39 @@
                     <t t-if="product.dw_strength"><dt>Strength / form</dt><dd t-out="product.dw_strength"/></t>
                     <t t-if="product.dw_pack_size"><dt>Pack size</dt><dd t-out="product.dw_pack_size"/></t>
                 </dl>
-                <p t-if="product.dw_requires_rx" class="dw-rx-note">
-                    <i class="fa fa-file-text-o"/> Prescription required. Our pharmacist will verify it before dispatch.
+                <p t-if="product.prescription_required" class="dw-rx-note">
+                    <i class="fa fa-file-text-o"/> Prescription required. Please upload a valid prescription when adding to cart.
                 </p>
+            </div>
+        </xpath>
+    </template>
+
+    <!-- Expose prescription_required on /shop grid product forms so quick-add triggers the prescription modal -->
+    <template id="products_item_prescription" inherit_id="website_sale.products_item" name="Dawaio shop card prescription">
+        <xpath expr="//form[@action='/shop/cart/update']" position="attributes">
+            <attribute name="t-att-data-dw-rx-required">'1' if product.prescription_required else '0'</attribute>
+            <attribute name="t-att-data-dw-product-name">product.name</attribute>
+        </xpath>
+    </template>
+
+    <!-- Show uploaded prescription status (or upload action if missing) on /shop/cart lines -->
+    <template id="cart_lines_prescription" inherit_id="website_sale.cart_lines" name="Dawaio cart line prescription">
+        <xpath expr="//div[@name='o_wsale_cart_line_button_container']" position="before">
+            <div t-if="line.prescription_attachment_id" class="dw-cart-rx-badge">
+                <i class="fa fa-check-circle" aria-hidden="true"/>
+                <span>Prescription attached:</span>
+                <strong t-out="line.prescription_filename"/>
+            </div>
+            <div t-elif="line.product_id and line.product_id.prescription_required" class="dw-cart-rx-missing">
+                <i class="fa fa-exclamation-triangle" aria-hidden="true"/>
+                <span>Prescription required for this item.</span>
+                <button type="button"
+                        class="btn btn-sm btn-primary dw-cart-rx-upload-btn"
+                        t-att-data-dw-rx-line-id="line.id"
+                        t-att-data-dw-product-id="line.product_id.id"
+                        t-att-data-dw-product-name="line.product_id.display_name">
+                    Upload prescription
+                </button>
             </div>
         </xpath>
     </template>

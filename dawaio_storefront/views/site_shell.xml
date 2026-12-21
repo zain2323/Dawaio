@@ -84,12 +84,128 @@
         </details>
     </template>
 
+    <!-- Recursive multi-level category submenu for the horizontal navigation bar -->
+    <template id="catnav_submenu" name="Dawaio recursive category submenu">
+        <ul t-attf-class="dw-nav-menu #{'dw-nav-flyout' if dw_submenu_level &gt; 1 else ''}"
+            role="menu">
+            <t t-foreach="dw_submenu_nodes" t-as="node">
+                <t t-set="has_children" t-value="bool(node['children'])"/>
+                <t t-set="is_active" t-value="node['id'] in dw_active_cat_ids"/>
+                <t t-set="is_current" t-value="bool(dw_active_cat and dw_active_cat.id == node['id'])"/>
+                <li t-attf-class="dw-nav-subitem #{'has-children' if has_children else ''}"
+                    role="none">
+                    <div class="dw-nav-subrow">
+                        <a role="menuitem"
+                           t-att-href="'/shop?category=%s' % node['id']"
+                           t-attf-class="dw-nav-sublink #{'is-current' if is_current else ''} #{'is-ancestor' if is_active and not is_current else ''}"
+                           t-att-aria-haspopup="'menu' if has_children else None">
+                            <span class="dw-nav-sublabel" t-out="node['name']"/>
+                            <svg t-if="has_children" class="dw-nav-arrow" width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                                <path d="M6 4l4 4-4 4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+                            </svg>
+                        </a>
+                        <button t-if="has_children"
+                                type="button"
+                                class="dw-nav-toggle"
+                                aria-expanded="false"
+                                t-att-aria-label="'Toggle %s subcategories' % node['name']">
+                            <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                                <path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+                            </svg>
+                        </button>
+                    </div>
+                    <t t-if="has_children" t-call="dawaio_storefront.catnav_submenu">
+                        <t t-set="dw_submenu_nodes" t-value="node['children']"/>
+                        <t t-set="dw_submenu_level" t-value="dw_submenu_level + 1"/>
+                    </t>
+                </li>
+            </t>
+        </ul>
+    </template>
+
+    <!-- Prescription upload modal rendered once in the shared storefront shell -->
+    <template id="prescription_modal" name="Dawaio prescription upload modal">
+        <div id="dw-rx-modal"
+             class="dw-rx-modal"
+             role="dialog"
+             aria-modal="true"
+             aria-labelledby="dw-rx-modal-title"
+             aria-describedby="dw-rx-modal-desc"
+             hidden="hidden">
+            <div class="dw-rx-backdrop" data-dw-rx-close="1"/>
+            <div class="dw-rx-dialog" role="document">
+                <div class="dw-rx-head">
+                    <div class="dw-rx-head-title">
+                        <span class="dw-rx-pill" aria-hidden="true">Rx</span>
+                        <h3 id="dw-rx-modal-title">Prescription Required</h3>
+                    </div>
+                    <button type="button" class="dw-rx-close" data-dw-rx-close="1" aria-label="Close">
+                        <span aria-hidden="true">&#215;</span>
+                    </button>
+                </div>
+                <form id="dw-rx-form"
+                      class="dw-rx-body"
+                      action="/dawaio/prescription/upload_and_add"
+                      method="post"
+                      enctype="multipart/form-data"
+                      novalidate="novalidate">
+                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()" t-nocache="The csrf token must always be up to date."/>
+                    <div class="dw-rx-product" id="dw-rx-product-wrap" hidden="hidden">
+                        <span>Medicine:</span>
+                        <strong id="dw-rx-product-name"/>
+                    </div>
+                    <p id="dw-rx-modal-desc" class="dw-rx-desc">
+                        This product requires a valid doctor's prescription before it can be added to your cart.
+                        Upload a clear image or PDF of your prescription for our pharmacist to verify.
+                    </p>
+                    <label class="dw-rx-dropzone" id="dw-rx-dropzone" for="dw-rx-file-input">
+                        <input id="dw-rx-file-input"
+                               type="file"
+                               name="prescription_file"
+                               accept=".pdf,.jpg,.jpeg,.png,.webp,application/pdf,image/jpeg,image/png,image/webp"
+                               class="dw-rx-file-input"/>
+                        <div class="dw-rx-drop-idle" id="dw-rx-drop-idle">
+                            <span class="dw-rx-upload-ico" aria-hidden="true">
+                                <i class="fa fa-cloud-upload"/>
+                            </span>
+                            <span class="dw-rx-drop-main">Click to choose prescription or drag &amp; drop here</span>
+                            <span class="dw-rx-drop-hint">PDF, JPG, PNG, or WEBP · Max 10 MB</span>
+                        </div>
+                        <div class="dw-rx-preview" id="dw-rx-preview" hidden="hidden">
+                            <img id="dw-rx-preview-img" class="dw-rx-preview-img" alt="Prescription preview" hidden="hidden"/>
+                            <span id="dw-rx-preview-pdf" class="dw-rx-preview-pdf" hidden="hidden">
+                                <i class="fa fa-file-pdf-o" aria-hidden="true"/>
+                            </span>
+                            <div class="dw-rx-preview-meta">
+                                <strong id="dw-rx-preview-name"/>
+                                <span id="dw-rx-preview-size"/>
+                            </div>
+                            <button type="button" id="dw-rx-clear-file" class="dw-rx-clear-btn">Change</button>
+                        </div>
+                    </label>
+                    <div id="dw-rx-error" class="dw-rx-error" role="alert" hidden="hidden"/>
+                    <p class="dw-rx-privacy">
+                        <i class="fa fa-lock" aria-hidden="true"/>
+                        Your prescription is stored privately and only accessible to authorized pharmacy staff.
+                    </p>
+                    <div class="dw-rx-foot">
+                        <button type="button" class="btn btn-outline-secondary" data-dw-rx-close="1">Cancel</button>
+                        <button type="submit" id="dw-rx-submit" class="btn btn-primary" disabled="disabled">
+                            <span class="dw-rx-submit-label">Upload &amp; Add to Cart</span>
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </template>
+
     <template id="header" name="Dawaio header">
         <t t-set="dw_company" t-value="website.sudo().company_id"/>
         <t t-set="dw_order" t-value="website.sale_get_order()"/>
         <t t-set="dw_cat_tree" t-value="website._dw_category_tree()"/>
-        <t t-set="dw_cats" t-value="dw_cat_tree['roots']"/>
+        <t t-set="dw_nav_tree" t-value="dw_cat_tree.get('tree', [])"/>
         <t t-set="dw_active_cat" t-value="website._dw_active_category(category)"/>
+        <t t-set="dw_active_cat_ids" t-value="website._dw_active_category_ids(dw_active_cat)"/>
         <a class="dw-skip" href="#wrap">Skip to content</a>
         <div class="dw-topbar" t-if="dw_company.phone">
             <span>Need help? Speak to a pharmacist:</span>
@@ -116,20 +232,60 @@
                     </a>
                 </div>
             </div>
-            <nav class="dw-container dw-catnav" aria-label="Categories">
-                <t t-call="dawaio_storefront.category_dropdown">
-                    <t t-set="dw_dd_base_url" t-value="'/shop'"/>
-                    <t t-set="dw_dd_anchor" t-value="''"/>
-                    <t t-set="dw_dd_align" t-value="'left'"/>
-                </t>
-                <span class="dw-nav-sep" aria-hidden="true"/>
-                <div class="dw-catnav-links">
-                    <a href="/shop" t-attf-class="#{'is-active' if not dw_active_cat else ''}">All products</a>
-                    <a t-foreach="dw_cats" t-as="c"
-                       t-att-href="'/shop?category=%s' % c.id"
-                       t-attf-class="#{'is-active' if dw_active_cat and dw_active_cat.id == c.id else ''}"
-                       t-out="c.name"/>
+            <nav class="dw-container dw-catnav" aria-label="Product categories">
+                <div class="dw-mobile-catbar">
+                    <button type="button"
+                            class="dw-mobile-cat-btn"
+                            aria-expanded="false"
+                            aria-controls="dw-catnav-bar">
+                        <i class="fa fa-bars" aria-hidden="true"/>
+                        <span>Categories</span>
+                        <svg class="dw-nav-chev" width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                            <path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                    </button>
+                    <a href="/shop" t-attf-class="dw-mobile-all-link #{'is-active' if not dw_active_cat else ''}">All products</a>
                 </div>
+                <ul id="dw-catnav-bar" class="dw-catnav-bar" role="menubar">
+                    <li class="dw-nav-item dw-nav-item-all" role="none">
+                        <div class="dw-nav-head">
+                            <a role="menuitem" href="/shop" t-attf-class="dw-nav-link #{'is-active' if not dw_active_cat else ''}">
+                                <span>All products</span>
+                            </a>
+                        </div>
+                    </li>
+                    <t t-foreach="dw_nav_tree" t-as="node">
+                        <t t-set="has_children" t-value="bool(node['children'])"/>
+                        <t t-set="is_active" t-value="node['id'] in dw_active_cat_ids"/>
+                        <li t-attf-class="dw-nav-item #{'has-children' if has_children else ''}"
+                            role="none">
+                            <div class="dw-nav-head">
+                                <a role="menuitem"
+                                   t-att-href="'/shop?category=%s' % node['id']"
+                                   t-attf-class="dw-nav-link #{'is-active' if is_active else ''}"
+                                   t-att-aria-haspopup="'menu' if has_children else None">
+                                    <span t-out="node['name']"/>
+                                    <svg t-if="has_children" class="dw-nav-chev" width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                                        <path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+                                    </svg>
+                                </a>
+                                <button t-if="has_children"
+                                        type="button"
+                                        class="dw-nav-toggle"
+                                        aria-expanded="false"
+                                        t-att-aria-label="'Toggle %s subcategories' % node['name']">
+                                    <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                                        <path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+                                    </svg>
+                                </button>
+                            </div>
+                            <t t-if="has_children" t-call="dawaio_storefront.catnav_submenu">
+                                <t t-set="dw_submenu_nodes" t-value="node['children']"/>
+                                <t t-set="dw_submenu_level" t-value="1"/>
+                            </t>
+                        </li>
+                    </t>
+                </ul>
             </nav>
         </header>
     </template>
@@ -173,7 +329,10 @@
             <div class="dw-shell"><t t-call="dawaio_storefront.header"/></div>
         </xpath>
         <xpath expr="//footer[@id='bottom']" position="replace">
-            <div class="dw-shell"><t t-call="dawaio_storefront.footer"/></div>
+            <div class="dw-shell">
+                <t t-call="dawaio_storefront.footer"/>
+                <t t-call="dawaio_storefront.prescription_modal"/>
+            </div>
         </xpath>
     </template>
 </odoo>

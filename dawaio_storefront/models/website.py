@@ -13,7 +13,7 @@ class Website(models.Model):
         Category = self.env["product.public.category"]
         categories = Category.search(self.website_domain(), order="sequence, name, id")
         if not categories:
-            return {"items": [], "roots": Category, "total_products": 0}
+            return {"items": [], "tree": [], "roots": Category, "total_products": 0}
 
         # Map each category to its ancestor chain so product counts include subcategories.
         cat_ids = set(categories.ids)
@@ -39,20 +39,43 @@ class Website(models.Model):
 
         items = []
 
-        def _walk(parent_id, depth):
+        def _build_tree(parent_id, depth, trail=frozenset()):
+            nodes = []
             for cat in children_map.get(parent_id, ()):
+                if cat.id in trail:
+                    continue
+                count = len(cat_products.get(cat.id, ()))
                 items.append({
                     "rec": cat,
                     "id": cat.id,
                     "name": cat.name,
                     "depth": depth,
-                    "count": len(cat_products.get(cat.id, ())),
+                    "count": count,
                 })
-                _walk(cat.id, depth + 1)
+                nodes.append({
+                    "id": cat.id,
+                    "name": cat.name,
+                    "children": _build_tree(cat.id, depth + 1, trail | {cat.id}),
+                })
+            return nodes
 
-        _walk(False, 0)
+        tree = _build_tree(False, 0)
         roots = Category.browse([c.id for c in children_map.get(False, ())])
-        return {"items": items, "roots": roots, "total_products": total_products}
+        return {
+            "items": items,
+            "tree": tree,
+            "roots": roots,
+            "total_products": total_products,
+        }
+
+    def _dw_active_category_ids(self, active_cat):
+        """Return the set of IDs containing active_cat and all its ancestors."""
+        ids = set()
+        cur = active_cat
+        while cur and cur.id not in ids:
+            ids.add(cur.id)
+            cur = cur.parent_id
+        return ids
 
     def _dw_active_category(self, category=None):
         """Resolve the currently selected product.public.category from context or query string."""

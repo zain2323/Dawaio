@@ -7,7 +7,7 @@
             <div class="dw-badges">
                 <span t-if="c['qty'] is not None and c['in_stock'] and c['qty'] > 0" class="dw-badge dw-in"><t t-out="c['qty']"/> in stock</span>
                 <span t-if="not c['in_stock']" class="dw-badge dw-out">Out of stock</span>
-                <span t-if="p.dw_requires_rx" class="dw-badge dw-rx">Prescription</span>
+                <span t-if="p.prescription_required" class="dw-badge dw-rx">Prescription</span>
                 <span t-if="c['discount']" class="dw-badge dw-off"><t t-out="c['discount']"/>% off</span>
             </div>
             <div class="dw-card-img">
@@ -30,7 +30,12 @@
                     <span class="dw-now" t-out="c['price']" t-options="{'widget': 'monetary', 'display_currency': c['currency']}"/>
                     <s class="dw-was" t-if="c['compare']" t-out="c['compare']" t-options="{'widget': 'monetary', 'display_currency': c['currency']}"/>
                 </div>
-                <form t-if="c['single_variant'] and c['in_stock']" action="/shop/cart/update" method="post" class="dw-add">
+                <form t-if="c['single_variant'] and c['in_stock']"
+                      action="/shop/cart/update"
+                      method="post"
+                      class="dw-add"
+                      t-att-data-dw-rx-required="'1' if p.prescription_required else '0'"
+                      t-att-data-dw-product-name="p.name">
                     <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
                     <input type="hidden" name="product_id" t-att-value="c['variant_id']"/>
                     <input type="hidden" name="product_template_id" t-att-value="p.id"/>
