@@ -613,6 +613,48 @@ function initPrescriptionModal() {
 
     // Handle "Upload prescription" button on /shop/cart for lines missing a prescription.
     document.addEventListener("click", (ev) => {
+        const productUploadBtn = ev.target.closest(".dw-rx-product-upload");
+        if (productUploadBtn) {
+            ev.preventDefault();
+            const productForm = productUploadBtn.closest("#product_details")?.querySelector(
+                "form[action='/shop/cart/update']"
+            ) || document.querySelector("#product_detail form[action='/shop/cart/update']");
+            if (!productForm) {
+                return;
+            }
+            const addToCartBtn = productForm.querySelector("#add_to_cart");
+            if (addToCartBtn) {
+                if (
+                    addToCartBtn.classList.contains("disabled") ||
+                    addToCartBtn.hasAttribute("disabled")
+                ) {
+                    return;
+                }
+                addToCartBtn.click();
+                return;
+            }
+            const productIdInput = productForm.querySelector(
+                'input[name="product_id"]:checked, input[name="product_id"]'
+            );
+            const qtyInput = productForm.querySelector('input[name="add_qty"]');
+            const productId = parseInt(productIdInput ? productIdInput.value : "0", 10);
+            if (!productId) {
+                return;
+            }
+            openModal({
+                product_id: productId,
+                add_qty: parseInt(qtyInput ? qtyInput.value : "1", 10) || 1,
+                productName:
+                    productUploadBtn.dataset.dwProductName ||
+                    productForm.dataset.dwProductName ||
+                    document.querySelector("#product_detail h1")?.textContent?.trim() ||
+                    "",
+                express: false,
+                stayOnPage: false,
+            });
+            return;
+        }
+
         const btn = ev.target.closest(".dw-cart-rx-upload-btn");
         if (!btn) {
             return;

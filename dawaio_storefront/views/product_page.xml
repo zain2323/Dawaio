@@ -19,6 +19,13 @@
                     <i class="fa fa-file-text-o"/> Prescription required. Please upload a valid prescription when adding to cart.
                 </p>
             </div>
+            <button t-if="product.prescription_required"
+                    type="button"
+                    class="btn btn-primary dw-rx-product-upload"
+                    t-att-data-dw-product-name="product.name">
+                <i class="fa fa-upload" aria-hidden="true"/>
+                Upload prescription &amp; add to cart
+            </button>
         </xpath>
     </template>
 

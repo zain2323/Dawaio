@@ -424,6 +424,7 @@
 .dw-details { margin-top: 24px; padding: 16px; border: 1px solid #DDE3E8; border-radius: 8px; background: #f7f9fa;
     h4 { font-size: 15px; color: #3A0F34; font-weight: 700; } dl { display: grid; grid-template-columns: auto 1fr; gap: 4px 16px; margin: 0; } dt { color: #6b6270; font-weight: 500; } dd { margin: 0; }
     .dw-rx-note { margin: 12px 0 0; color: #3A0F34; font-weight: 600; } }
+.dw-rx-product-upload { position: relative; z-index: 2; margin-top: 12px; }
 
 /* cart prescription badges */
 .dw-cart-rx-badge {
