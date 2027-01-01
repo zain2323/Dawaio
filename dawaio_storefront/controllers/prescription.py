@@ -55,6 +55,14 @@ def _sanitize_filename(filename, product_name=""):
 class DawaioWebsiteSale(WebsiteSale):
     """Enforce prescription validation during checkout and handle secure uploads."""
 
+    @http.route()
+    def address(self, **kw):
+        response = super().address(**kw)
+        order = request.website.sale_get_order()
+        if order and order.state in ("draft", "sent"):
+            order._dw_sync_delivery_fee()
+        return response
+
     def _check_cart(self, order_sudo):
         redirection = super()._check_cart(order_sudo)
         if redirection:

@@ -19,6 +19,55 @@ class SaleOrder(models.Model):
         string="Prescription Order Lines",
     )
 
+    def _dw_sync_delivery_fee(self):
+        """Keep the website cart's delivery fee as a visible order line."""
+        DeliveryProduct = self.env["product.product"].sudo()
+        delivery_product = DeliveryProduct.search(
+            [("default_code", "=", "DAWAIO-WEBSITE-DELIVERY")], limit=1
+        )
+        if not delivery_product:
+            delivery_product = DeliveryProduct.create({
+                "name": "Delivery Charges",
+                "default_code": "DAWAIO-WEBSITE-DELIVERY",
+                "type": "service",
+                "list_price": 0.0,
+                "sale_ok": True,
+                "purchase_ok": False,
+                "taxes_id": [(5, 0, 0)],
+            })
+
+        for order in self.sudo().filtered(lambda rec: rec.state in ("draft", "sent")):
+            fee_lines = order.order_line.filtered(
+                lambda line: line.product_id == delivery_product
+            )
+            item_subtotal = sum(
+                order.order_line.filtered(
+                    lambda line: not line.display_type
+                    and line.product_id != delivery_product
+                ).mapped("price_subtotal")
+            )
+            city = (order.partner_shipping_id.city or order.partner_id.city or "").strip()
+            if city.casefold() == "karachi":
+                fee = 0.0 if item_subtotal >= 5000 else 300.0
+            else:
+                fee = 500.0 if city else 0.0
+
+            if fee:
+                line_vals = {
+                    "product_id": delivery_product.id,
+                    "name": f"Delivery Charges ({city})",
+                    "product_uom_qty": 1,
+                    "price_unit": fee,
+                    "tax_id": [(5, 0, 0)],
+                }
+                if fee_lines:
+                    fee_lines[:1].write(line_vals)
+                    fee_lines[1:].unlink()
+                else:
+                    order.order_line.create({"order_id": order.id, **line_vals})
+            elif fee_lines:
+                fee_lines.unlink()
+
     @api.depends(
         "order_line",
         "order_line.prescription_required",
@@ -122,6 +171,8 @@ class SaleOrder(models.Model):
         res = super()._cart_update(
             product_id, line_id=line_id, add_qty=add_qty, set_qty=set_qty, **kwargs
         )
+
+        self._dw_sync_delivery_fee()
 
         # Link the server-verified prescription attachment to the created/updated order line.
         if verified_att and res.get("line_id"):
