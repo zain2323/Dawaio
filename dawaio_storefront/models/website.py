@@ -6,7 +6,7 @@ from odoo.exceptions import ValidationError
 from odoo.http import request
 
 DEFAULT_CONTACT_PHONE = "0341 2671505"
-DEFAULT_CONTACT_EMAIL = "nadimushtaq12@gmail.com"
+DEFAULT_CONTACT_EMAIL = "info@dawaio.co"
 
 
 class Website(models.Model):
@@ -31,7 +31,7 @@ class Website(models.Model):
         self.ensure_one()
         company = self.sudo().company_id
         phone_display = (company.phone or "").strip() or DEFAULT_CONTACT_PHONE
-        email = (company.email or "").strip() or DEFAULT_CONTACT_EMAIL
+        email = DEFAULT_CONTACT_EMAIL
 
         # Normalize local 03xx Pakistani numbers to +923xx for tel: links; preserve existing + numbers.
         cleaned = re.sub(r"[^\d+]", "", phone_display)
